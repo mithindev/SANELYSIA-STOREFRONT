@@ -11,7 +11,7 @@ export function QuizCalloutSection() {
         <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
           Not sure where to begin?
         </p>
-        <h2 className="mx-auto mt-4 max-w-[650px] font-serif text-4xl sm:text-5xl font-medium tracking-tight text-[#3D271D]">
+        <h2 className="mx-auto mt-4 max-w-[650px] font-serif text-4xl sm:text-5xl font-medium tracking-[-0.045em] leading-[1.15] text-[#3D271D]">
           Your skin. Your rhythm.
           <br />
           Let’s find{' '}
@@ -19,11 +19,11 @@ export function QuizCalloutSection() {
             your glow.
           </MarkerHighlight>
         </h2>
-        <p className="mx-auto mt-6 max-w-md text-sm leading-relaxed text-[#685346]">
-          A few simple diagnostic questions. A little science-informed guidance. Discover a targeted care
-          ritual that feels right for you.
+        <p className="mx-auto mt-6 max-w-md text-sm leading-7 text-[#685346]">
+          Answer a few quick questions about your skin and we’ll point you to the serum or cream that
+          fits best.
         </p>
-        <div className="mt-8 flex justify-center">
+        <div className="mt-7 flex justify-center">
           <Link href="/quiz">
             <Button variant="primary" size="md" className="group inline-flex items-center gap-3">
               <span>Take the skin quiz</span>

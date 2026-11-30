@@ -70,8 +70,8 @@ export function Header({ bagItemCount }: HeaderProps) {
       }`}
     >
       <Container
-        className={`flex items-center justify-between transition-[height] duration-300 ease-out ${
-          compact ? 'h-14 sm:h-15' : 'h-20 sm:h-22'
+        className={`flex items-center justify-between gap-6 transition-[height] duration-300 ease-out ${
+          compact ? 'h-14 sm:h-15' : 'h-[86px]'
         }`}
       >
         {/* Left: Brand Logo & Wordmark */}
@@ -120,13 +120,13 @@ export function Header({ bagItemCount }: HeaderProps) {
         {/* Center: Desktop Navigation Links */}
         <nav
           aria-label="Main Navigation"
-          className="hidden md:flex items-center gap-8 lg:gap-11"
+          className="hidden md:flex items-center gap-7"
         >
           {navLinks.map((link) => (
             <Link
               key={link.label}
               href={link.href}
-              className="font-sans text-[12.5px] font-medium tracking-[0.18em] uppercase text-[#3D271D] hover:text-[#5A3825] transition-colors relative py-1 after:absolute after:bottom-0 after:left-0 after:h-[1px] after:w-full after:origin-left after:scale-x-0 after:bg-[#5A3825] after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:ring-1 focus-visible:ring-[#5A3825]"
+              className="font-sans text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase text-[#3D271D] hover:text-[#5A3825] transition-colors relative py-4 after:absolute after:bottom-3 after:left-0 after:h-[1px] after:w-full after:origin-left after:scale-x-0 after:bg-[#5A3825] after:transition-transform after:duration-300 hover:after:scale-x-100 focus-visible:ring-1 focus-visible:ring-[#5A3825]"
             >
               {link.label}
             </Link>
@@ -134,18 +134,18 @@ export function Header({ bagItemCount }: HeaderProps) {
         </nav>
 
         {/* Right: Utility actions */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-1 sm:gap-3">
           {/* Find Your Ritual link */}
           <Link
             href="/quiz"
-            className="hidden sm:inline-flex items-center gap-1 font-sans text-xs font-semibold tracking-[0.16em] uppercase text-[#3D271D] border-b border-[#3D271D] pb-0.5 hover:text-[#5A3825] hover:border-[#5A3825] transition-colors mr-2"
+            className="mr-3 hidden border-b border-[#3D271D]/35 py-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#3D271D] hover:text-[#5A3825] hover:border-[#5A3825] transition-colors xl:inline-flex items-center gap-1"
           >
             FIND YOUR RITUAL
           </Link>
 
-          {/* Account Icon */}
+          {/* Account / Order Tracking Icon */}
           <Link
-            href="/policies"
+            href="/account"
             aria-label="Customer Account"
             className={`flex items-center justify-center text-[#3D271D] hover:text-[#5A3825] transition-all duration-300 focus-visible:ring-2 focus-visible:ring-[#5A3825] ${
               compact ? 'h-9 w-9' : 'h-11 w-11'

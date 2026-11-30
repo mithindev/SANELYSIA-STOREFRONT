@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, Check, Plus, X } from 'lucide-react';
 import { catalogProducts } from '@/data/catalog';
+import { ProductPresentationModel } from '@/lib/backend/mappers/product';
 import { useCart } from '@/components/cart/cart-context';
 import { LUXURY_EASE } from '@/components/motion';
 import {
@@ -66,10 +67,61 @@ export function HeroInteractiveStage() {
     setActiveSlug((current) => (current === targetSlug ? null : targetSlug));
   };
 
-  const handleQuickAdd = () => {
+  const handleQuickAdd = async () => {
     if (!activeCatalogProduct) return;
-    addItem(
-      activeCatalogProduct,
+    const presentationProduct: ProductPresentationModel = {
+      id: activeCatalogProduct.id,
+      productId: activeCatalogProduct.id,
+      slug: activeCatalogProduct.slug,
+      title: activeCatalogProduct.title,
+      brand: activeCatalogProduct.brand,
+      category: activeCatalogProduct.category,
+      productType: 'SIMPLE',
+      isParent: false,
+      formattedPrice: activeCatalogProduct.formattedPrice,
+      rawPricePaise: activeCatalogProduct.pricePaise,
+      pricePaise: activeCatalogProduct.pricePaise,
+      formattedCompareAtPrice: activeCatalogProduct.formattedCompareAtPrice,
+      compareAtPricePaise: activeCatalogProduct.compareAtPricePaise,
+      badge: activeCatalogProduct.badge,
+      inStock: activeCatalogProduct.inStock,
+      availableStock: activeCatalogProduct.availableQuantity,
+      availableQuantity: activeCatalogProduct.availableQuantity,
+      image: activeCatalogProduct.image,
+      heroImage: { url: activeCatalogProduct.image, alt: activeCatalogProduct.title },
+      gallery: activeCatalogProduct.gallery.map((url, idx) => ({
+        id: `${activeCatalogProduct.id}-${idx}`,
+        url,
+        alt: activeCatalogProduct.title,
+      })),
+      frontLabel: activeCatalogProduct.frontLabel,
+      subtitle: activeCatalogProduct.subtitle,
+      shortDescription: activeCatalogProduct.shortDescription,
+      descriptionHtml: activeCatalogProduct.descriptionHtml,
+      concerns: activeCatalogProduct.concerns,
+      benefits: activeCatalogProduct.benefits,
+      keyActives: activeCatalogProduct.keyActives,
+      ingredients: activeCatalogProduct.ingredients,
+      inci: activeCatalogProduct.inci,
+      howToUse: activeCatalogProduct.howToUse,
+      suitableFor: activeCatalogProduct.suitableFor,
+      caution: activeCatalogProduct.caution,
+      storage: activeCatalogProduct.storage,
+      colorTheme: activeCatalogProduct.colorTheme,
+      branchAvailability: [],
+      variants: activeCatalogProduct.variants.map((v) => ({
+        id: v.id,
+        title: v.title,
+        sku: activeCatalogProduct.slug.toUpperCase(),
+        pricePaise: v.pricePaise,
+        formattedPrice: v.formattedPrice,
+        inStock: activeCatalogProduct.inStock,
+        availableQuantity: activeCatalogProduct.availableQuantity,
+        attributes: {},
+      })),
+    };
+    await addItem(
+      presentationProduct,
       activeCatalogProduct.variants[0]?.title || 'Default',
       1
     );

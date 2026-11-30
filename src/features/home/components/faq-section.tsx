@@ -24,12 +24,12 @@ export function FaqSection() {
           <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
             A little clarity
           </p>
-          <h2 className="mt-4 font-serif text-4xl lg:text-5xl font-medium tracking-tight text-[#3D271D]">
+          <h2 className="mt-4 font-serif text-4xl lg:text-5xl font-medium tracking-[-0.045em] leading-[1.15] text-[#3D271D]">
             Wondering
             <br />
             about something?
           </h2>
-          <p className="mt-5 text-sm leading-relaxed text-[#685346]">
+          <p className="mt-5 text-sm leading-7 text-[#685346]">
             We’re always here to help guide your routine. Say hello anytime at
             <br />
             <a

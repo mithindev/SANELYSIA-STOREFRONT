@@ -1,21 +1,26 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Search, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { catalogProducts, SkinConcern } from '@/data/catalog';
+import { ProductPresentationModel } from '@/lib/backend/mappers/product';
 import { ProductCard } from '@/components/ui/product-card';
 import { Reveal, MarkerHighlight, LUXURY_EASE } from '@/components/motion';
 
-const categories = [
-  { value: 'all', label: 'All Formulations' },
+export interface CatalogCategoryTab {
+  value: string;
+  label: string;
+}
+
+const DEFAULT_CATEGORIES: CatalogCategoryTab[] = [
+  { value: 'all', label: 'All Products' },
   { value: 'serums', label: 'Targeted Serums' },
-  { value: 'night-care', label: 'Night Renewal' },
-  { value: 'bundles', label: 'Ritual Bundles' },
+  { value: 'night-care', label: 'Night Care' },
+  { value: 'bundles', label: 'Value Sets' },
 ];
 
-const concernFilters: Array<{ value: 'all' | SkinConcern; label: string }> = [
+const concernFilters = [
   { value: 'all', label: 'All Concerns' },
   { value: 'brightening', label: 'Brightening & Radiance' },
   { value: 'pigmentation', label: 'Dark Spots & Pigmentation' },
@@ -23,47 +28,73 @@ const concernFilters: Array<{ value: 'all' | SkinConcern; label: string }> = [
   { value: 'hydration', label: 'Hydration & Renewal' },
 ];
 
-export function CatalogView({ initialCategory = 'all' }: { initialCategory?: string }) {
-  const validInitial = categories.some((c) => c.value === initialCategory)
-    ? initialCategory
-    : 'all';
-  const [selectedCategory, setSelectedCategory] = React.useState(validInitial);
-  const [selectedConcern, setSelectedConcern] = React.useState<'all' | SkinConcern>('all');
-  const [searchQuery, setSearchQuery] = React.useState('');
-  const [sortBy, setSortBy] = React.useState('featured');
+interface CatalogViewProps {
+  products: ProductPresentationModel[];
+  categories?: CatalogCategoryTab[];
+  initialCategory?: string;
+  initialConcern?: string;
+  initialQuery?: string;
+  initialSort?: string;
+  totalCount?: number;
+}
+
+export function CatalogView({
+  products,
+  categories = DEFAULT_CATEGORIES,
+  initialCategory = 'all',
+  initialConcern = 'all',
+  initialQuery = '',
+  initialSort = 'featured',
+  totalCount,
+}: CatalogViewProps) {
+  const router = useRouter();
+  const [searchInput, setSearchInput] = React.useState(initialQuery);
+  const [isPending, startTransition] = React.useTransition();
 
   React.useEffect(() => {
-    setSelectedCategory(
-      categories.some((c) => c.value === initialCategory) ? initialCategory : 'all'
-    );
-  }, [initialCategory]);
+    setSearchInput(initialQuery);
+  }, [initialQuery]);
 
-  const filteredProducts = React.useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return catalogProducts
-      .filter((product) => {
-        const matchesCategory =
-          selectedCategory === 'all' || product.category === selectedCategory;
-        const matchesConcern =
-          selectedConcern === 'all' || product.concerns.includes(selectedConcern);
-        const matchesQuery =
-          !q ||
-          product.title.toLowerCase().includes(q) ||
-          product.subtitle.toLowerCase().includes(q) ||
-          (product.frontLabel && product.frontLabel.toLowerCase().includes(q)) ||
-          product.shortDescription.toLowerCase().includes(q) ||
-          product.inci.toLowerCase().includes(q) ||
-          product.ingredients.some((ing) => ing.toLowerCase().includes(q)) ||
-          product.benefits.some((b) => b.toLowerCase().includes(q));
-        return matchesCategory && matchesConcern && matchesQuery;
-      })
-      .sort((a, b) => {
-        if (sortBy === 'price-low') return a.pricePaise - b.pricePaise;
-        if (sortBy === 'price-high') return b.pricePaise - a.pricePaise;
-        if (sortBy === 'name') return a.title.localeCompare(b.title);
-        return 0;
+  const navigateWithParams = React.useCallback(
+    (overrides: {
+      category?: string;
+      concern?: string;
+      query?: string;
+      sort?: string;
+    }) => {
+      const nextCategory = overrides.category ?? initialCategory;
+      const nextConcern = overrides.concern ?? initialConcern;
+      const nextQuery = overrides.query ?? searchInput;
+      const nextSort = overrides.sort ?? initialSort;
+
+      const sp = new URLSearchParams();
+      if (nextCategory && nextCategory !== 'all') sp.set('category', nextCategory);
+      if (nextConcern && nextConcern !== 'all') sp.set('concern', nextConcern);
+      if (nextQuery.trim()) sp.set('query', nextQuery.trim());
+      if (nextSort && nextSort !== 'featured') sp.set('sort', nextSort);
+
+      const qs = sp.toString();
+      startTransition(() => {
+        router.push(`/shop${qs ? `?${qs}` : ''}`, { scroll: false });
       });
-  }, [selectedCategory, selectedConcern, searchQuery, sortBy]);
+    },
+    [initialCategory, initialConcern, initialSort, router, searchInput]
+  );
+
+  // Debounce server-side catalog search query
+  React.useEffect(() => {
+    const trimmed = searchInput.trim();
+    if (trimmed === initialQuery.trim()) return;
+    const timer = setTimeout(() => {
+      navigateWithParams({ query: trimmed });
+    }, 320);
+    return () => clearTimeout(timer);
+  }, [searchInput, initialQuery, navigateWithParams]);
+
+  const activeCategory = categories.some((c) => c.value === initialCategory)
+    ? initialCategory
+    : 'all';
+  const count = totalCount ?? products.length;
 
   return (
     <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 py-14 lg:py-20">
@@ -73,7 +104,7 @@ export function CatalogView({ initialCategory = 'all' }: { initialCategory?: str
           THE SAN ELYSIA COLLECTION
         </p>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-[#3D271D]">
+          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.045em] leading-[1.1] text-[#3D271D]">
             Targeted actives,
             <br />
             <MarkerHighlight immediate delay={0.28} className="italic font-normal text-[#3D271D]">
@@ -81,8 +112,8 @@ export function CatalogView({ initialCategory = 'all' }: { initialCategory?: str
             </MarkerHighlight>
           </h1>
           <p className="max-w-[380px] text-sm leading-relaxed text-[#685346]">
-            Four targeted brightening and oil-balancing serums paired with an intensive overnight
-            renewal cream — formulated for visible tone harmony and barrier comfort.
+            Four targeted brightening and oil-balancing serums paired with an overnight night cream —
+            made to fade dark spots, balance oil, and keep your skin comfortable.
           </p>
         </div>
       </Reveal>
@@ -93,11 +124,12 @@ export function CatalogView({ initialCategory = 'all' }: { initialCategory?: str
         className="mt-10 flex flex-wrap gap-x-7 gap-y-2 border-b border-[#3D271D]/20"
       >
         {categories.map((cat) => {
-          const isActive = selectedCategory === cat.value;
+          const isActive = activeCategory === cat.value;
           return (
             <button
               key={cat.value}
-              onClick={() => setSelectedCategory(cat.value)}
+              type="button"
+              onClick={() => navigateWithParams({ category: cat.value })}
               className={`relative min-h-12 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                 isActive ? 'text-[#3D271D]' : 'text-[#8E7B6F] hover:text-[#3D271D]'
               }`}
@@ -124,9 +156,9 @@ export function CatalogView({ initialCategory = 'all' }: { initialCategory?: str
           <button
             key={concern.value}
             type="button"
-            onClick={() => setSelectedConcern(concern.value)}
+            onClick={() => navigateWithParams({ concern: concern.value })}
             className={`px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] rounded-full border transition-colors cursor-pointer ${
-              selectedConcern === concern.value
+              initialConcern === concern.value
                 ? 'border-[#3D271D] bg-[#3D271D] text-[#FAF7F2]'
                 : 'border-[#E7DDD2] bg-[#FFFDF9] text-[#685346] hover:border-[#3D271D]/50'
             }`}
@@ -138,23 +170,21 @@ export function CatalogView({ initialCategory = 'all' }: { initialCategory?: str
 
       {/* Search & Sort Toolbar */}
       <div className="my-7 flex flex-wrap items-center justify-between gap-4">
-        {/* Search */}
         <div className="flex items-center border border-[#3D271D]/20 bg-[#FFFDF9] px-3.5 rounded-xs w-full sm:w-auto">
           <Search size={16} strokeWidth={1.5} className="text-[#8E7B6F]" />
           <input
             type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search serum, active or INCI…"
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            placeholder="Search serum, active or SKU…"
             aria-label="Search products"
             className="min-w-0 bg-transparent p-3 text-xs text-[#3D271D] placeholder:text-[#8E7B6F] outline-none w-64"
           />
         </div>
 
-        {/* Counter & Sort */}
         <div className="flex items-center gap-4">
           <span className="text-[11px] text-[#8E7B6F] font-sans">
-            {filteredProducts.length} {filteredProducts.length === 1 ? 'formulation' : 'formulations'}
+            {isPending ? 'Updating…' : `${count} ${count === 1 ? 'product' : 'products'}`}
           </span>
           <div className="flex items-center gap-2">
             <label htmlFor="sort-select" className="sr-only">
@@ -162,27 +192,29 @@ export function CatalogView({ initialCategory = 'all' }: { initialCategory?: str
             </label>
             <select
               id="sort-select"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
+              value={initialSort}
+              onChange={(e) => navigateWithParams({ sort: e.target.value })}
               className="h-11 border border-[#3D271D]/20 bg-[#FFFDF9] px-3 text-xs text-[#3D271D] rounded-xs outline-none cursor-pointer"
             >
               <option value="featured">Featured</option>
-              <option value="price-low">Price: Low to High</option>
-              <option value="price-high">Price: High to Low</option>
-              <option value="name">Name: A–Z</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="newest">Newest</option>
             </select>
           </div>
         </div>
       </div>
 
       {/* Grid or Empty */}
-      {filteredProducts.length > 0 ? (
+      {products.length > 0 ? (
         <motion.div
           layout
-          className="grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-3 lg:gap-x-8"
+          className={`grid grid-cols-2 gap-x-5 gap-y-12 lg:grid-cols-3 lg:gap-x-8 transition-opacity ${
+            isPending ? 'opacity-65' : 'opacity-100'
+          }`}
         >
           <AnimatePresence mode="popLayout">
-            {filteredProducts.map((product, index) => (
+            {products.map((product, index) => (
               <motion.div
                 key={product.id}
                 layout
@@ -198,15 +230,15 @@ export function CatalogView({ initialCategory = 'all' }: { initialCategory?: str
         </motion.div>
       ) : (
         <div className="py-20 text-center">
-          <h2 className="font-serif text-3xl text-[#3D271D]">No formulations match that filter.</h2>
+          <h2 className="font-serif text-3xl text-[#3D271D]">No products match that filter.</h2>
           <p className="mt-3 text-sm text-[#685346]">
-            Try clearing your search or concern filters to explore the complete SAN ELYSIA collection.
+            Try clearing your search or concern filters to browse the full SAN ELYSIA collection.
           </p>
           <button
+            type="button"
             onClick={() => {
-              setSelectedCategory('all');
-              setSelectedConcern('all');
-              setSearchQuery('');
+              setSearchInput('');
+              navigateWithParams({ category: 'all', concern: 'all', query: '', sort: 'featured' });
             }}
             className="mt-6 inline-flex min-h-12 items-center gap-2 bg-[#5A3825] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.15em] text-[#FAF7F2] rounded-sm hover:bg-[#3D271D] cursor-pointer"
           >
@@ -223,18 +255,15 @@ export function CatalogView({ initialCategory = 'all' }: { initialCategory?: str
             Pair your morning glow with overnight renewal.
           </h2>
           <p className="mt-2 text-xs text-[#685346]">
-            Save up to 12% and unlock complimentary insured shipping across India with our curated AM/PM sets.
+            Save up to 12% and get free shipping across India on our AM/PM sets.
           </p>
         </div>
         <button
           type="button"
-          onClick={() => {
-            setSelectedCategory('bundles');
-            setSelectedConcern('all');
-          }}
+          onClick={() => navigateWithParams({ category: 'bundles', concern: 'all' })}
           className="inline-flex min-h-12 items-center gap-2 border border-[#3D271D]/25 bg-transparent px-6 py-3 text-[11px] font-bold uppercase tracking-[0.15em] text-[#3D271D] rounded-sm hover:border-[#3D271D] hover:bg-[#FAF7F2] cursor-pointer"
         >
-          <span>View ritual bundles</span>
+          <span>View sets</span>
           <ArrowRight size={15} />
         </button>
       </div>

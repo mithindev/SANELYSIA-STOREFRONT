@@ -30,7 +30,7 @@ export function JournalSection() {
               <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
                 Notes for a softer everyday
               </p>
-              <h2 className="mt-3 font-serif text-4xl lg:text-5xl font-medium tracking-tight text-[#3D271D]">
+              <h2 className="mt-3 font-serif text-4xl lg:text-5xl font-medium tracking-[-0.045em] leading-[1.15] text-[#3D271D]">
                 A little inspiration.
               </h2>
             </div>
@@ -65,7 +65,7 @@ export function JournalSection() {
                   <h3 className="mt-3 font-serif text-[22px] leading-snug text-[#3D271D] group-hover:text-[#5A3825] transition-colors">
                     {post.title}
                   </h3>
-                  <p className="mt-3 text-xs leading-relaxed text-[#685346] line-clamp-2">
+                  <p className="mt-3 text-xs leading-6 text-[#685346] line-clamp-2">
                     {post.excerpt}
                   </p>
                   <span className="inline-flex min-h-9 items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3D271D] mt-3 group-hover:translate-x-1 transition-transform">

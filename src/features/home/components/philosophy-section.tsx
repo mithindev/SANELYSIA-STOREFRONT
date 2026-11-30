@@ -58,7 +58,7 @@ export function PhilosophySection() {
             <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
               Thoughtfully chosen. Simply beautiful.
             </p>
-            <h2 className="mt-5 font-serif text-4xl lg:text-5xl font-medium tracking-tight text-[#3D271D]">
+            <h2 className="mt-5 font-serif text-4xl lg:text-5xl font-medium tracking-[-0.045em] leading-[1.15] text-[#3D271D]">
               Nothing extra.
               <br />
               Just{' '}
@@ -66,10 +66,10 @@ export function PhilosophySection() {
                 goodness.
               </MarkerHighlight>
             </h2>
-            <p className="mt-6 max-w-[510px] text-sm leading-relaxed text-[#685346]">
-              We believe feeling good in your skin shouldn’t mean doing more. SAN ELYSIA brings together
-              purposeful clinical actives and uncomplicated botanical rituals — a gentle invitation to
-              slow down, reset, and care for yourself.
+            <p className="mt-6 max-w-[510px] text-sm leading-7 text-[#685346]">
+              We believe taking care of your skin shouldn’t mean doing more. SAN ELYSIA pairs proven
+              active ingredients with simple routines — no 10-step clutter, just what your skin
+              actually needs.
             </p>
           </Reveal>
 

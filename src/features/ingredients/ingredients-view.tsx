@@ -24,7 +24,7 @@ export function IngredientsView() {
                 KNOW WHAT GOES IN. FEEL GOOD ABOUT IT.
               </p>
             </Reveal>
-            <h1 className="mt-4 font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-[#3D271D]">
+            <h1 className="mt-4 font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.045em] leading-[1.1] text-[#3D271D]">
               <MaskedLine immediate delay={0.05}>
                 A little nature.
               </MaskedLine>
@@ -36,8 +36,8 @@ export function IngredientsView() {
             </h1>
             <Reveal immediate delay={0.2}>
               <p className="mt-5 max-w-md text-sm leading-relaxed text-[#685346]">
-                Every single active and botanical extract has a deliberate purpose. Explore the
-                science-backed essentials behind your SAN ELYSIA ritual—and what they can, and can’t, do.
+                Every active ingredient and plant extract has a clear job. Here is what goes into our
+                products — and what each ingredient actually does.
               </p>
             </Reveal>
           </div>
@@ -64,7 +64,7 @@ export function IngredientsView() {
                   THE INGREDIENT DIRECTORY
                 </p>
                 <h2 className="mt-3 font-serif text-3xl sm:text-4xl font-medium text-[#3D271D]">
-                  Goodness, explained with clarity.
+                  What’s inside, explained simply.
                 </h2>
               </div>
               <Link

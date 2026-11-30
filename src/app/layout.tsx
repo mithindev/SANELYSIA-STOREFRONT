@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/footer';
 import { CartProvider } from '@/components/cart/cart-context';
 import { CartDrawer } from '@/components/cart/cart-drawer';
 import { MotionProvider } from '@/components/motion';
+import { getStorefrontInfoSafe } from '@/lib/backend/storefront-data';
 
 const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
@@ -75,23 +76,28 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const storeInfo = await getStorefrontInfoSafe();
+
   return (
     <html lang="en" className={`${cormorant.variable} ${inter.variable}`}>
       <body className="min-h-screen flex flex-col font-sans bg-[#FAF7F2] text-[#3D271D] selection:bg-[#F5D5B8] selection:text-[#3D271D]">
         <div aria-hidden="true" className="paper-grain" />
         <MotionProvider>
-          <CartProvider>
-            <AnnouncementBar />
+          <CartProvider storeInfo={storeInfo}>
+            <AnnouncementBar message={storeInfo.bannerAnnouncement} />
             <Header />
             <main id="main-content" className="flex-1">
               {children}
             </main>
-            <Footer />
+            <Footer
+              storeName={storeInfo.storeName}
+              supportEmail={storeInfo.email || 'care@sanelysia.com'}
+            />
             <CartDrawer />
           </CartProvider>
         </MotionProvider>

@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { ArrowRight, ArrowLeft, Check, Leaf } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { quizQuestions } from '@/data/quiz';
-import { catalogProducts, ProductItem } from '@/data/catalog';
+import { ProductPresentationModel } from '@/lib/backend/mappers/product';
 import { ProductCard } from '@/components/ui/product-card';
 import { Button } from '@/components/ui/button';
 import { MarkerHighlight, LUXURY_EASE } from '@/components/motion';
 
-export function SkinQuizView() {
+export function SkinQuizView({ products = [] }: { products?: ProductPresentationModel[] }) {
   const [step, setStep] = React.useState(0);
   const [direction, setDirection] = React.useState(1);
   const [answers, setAnswers] = React.useState<string[]>([]);
@@ -26,9 +26,9 @@ export function SkinQuizView() {
     const sensitivity = answers[2];
     const cadence = answers[3];
 
-    const bySlug = (slug: string) => catalogProducts.find((p) => p.slug === slug);
-    const results: ProductItem[] = [];
-    const addUnique = (item?: ProductItem) => {
+    const bySlug = (slug: string) => products.find((p) => p.slug === slug);
+    const results: ProductPresentationModel[] = [];
+    const addUnique = (item?: ProductPresentationModel) => {
       if (item && !results.some((r) => r.slug === item.slug)) {
         results.push(item);
       }
@@ -72,7 +72,7 @@ export function SkinQuizView() {
     }
 
     return results;
-  }, [isDone, answers]);
+  }, [isDone, answers, products]);
 
   const routineTitle = React.useMemo(() => {
     if (!isDone) return '';
@@ -250,14 +250,14 @@ export function SkinQuizView() {
               disabled={!answers[step]}
               className="inline-flex min-h-12 items-center gap-2 bg-[#5A3825] px-6 py-3 text-[11px] font-bold uppercase tracking-[0.15em] text-[#FAF7F2] rounded-sm hover:bg-[#3D271D] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
             >
-              <span>{step === quizQuestions.length - 1 ? 'Discover my ritual' : 'Continue'}</span>
+              <span>{step === quizQuestions.length - 1 ? 'See my results' : 'Continue'}</span>
               <ArrowRight size={14} />
             </button>
           </div>
 
           <p className="mt-8 text-[10px] leading-relaxed text-[#8E7B6F]">
-            Your preferences stay private in this session. Always patch test new formulations before
-            use and wear sunscreen during the day.
+            Your answers stay private in this session. Always patch test new products before use and
+            wear sunscreen during the day.
           </p>
         </div>
       ) : (

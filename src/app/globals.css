@@ -48,6 +48,7 @@
 /* Base resets & typography discipline */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 110px;
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
@@ -95,6 +96,23 @@ body {
 .inset-frame {
   outline: 1px solid rgba(61, 39, 29, 0.15);
   outline-offset: -10px;
+}
+
+/* Product card quick-add slide-up matching reference */
+.product-quick {
+  transform: translateY(100%);
+  transition: transform 220ms ease-out;
+}
+
+.product-card:hover .product-quick,
+.product-card:focus-within .product-quick {
+  transform: translateY(0);
+}
+
+@media (max-width: 767px) {
+  .product-quick {
+    transform: none;
+  }
 }
 
 /* Subtle archival depth utility */

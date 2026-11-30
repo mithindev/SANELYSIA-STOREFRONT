@@ -1,12 +1,13 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { catalogProducts } from '@/data/catalog';
+import { getStorefrontCatalogSafe } from '@/lib/backend/storefront-data';
 import { ProductCard } from '@/components/ui/product-card';
 import { Reveal, StaggerGroup, StaggerItem } from '@/components/motion';
 
-export function FavoritesSection() {
-  const featured = catalogProducts.slice(0, 6);
+export async function FavoritesSection() {
+  const { items } = await getStorefrontCatalogSafe({ sort: 'featured', limit: 4 });
+  const featured = items.slice(0, 4);
 
   return (
     <section id="daily-favorites" className="relative overflow-hidden border-b border-[#3D271D]/15 py-20 lg:py-24 bg-[#FAF7F2]">
@@ -30,7 +31,7 @@ export function FavoritesSection() {
               <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
                 Targeted serums & overnight renewal.
               </p>
-              <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-[44px] font-medium text-[#3D271D] tracking-tight">
+              <h2 className="mt-3 font-serif text-3xl sm:text-4xl lg:text-[44px] font-medium text-[#3D271D] tracking-[-0.045em] leading-[1.15]">
                 Meet the SAN ELYSIA lineup.
               </h2>
             </div>
@@ -38,13 +39,13 @@ export function FavoritesSection() {
               href="/shop"
               className="group inline-flex min-h-11 items-center gap-2 border-b border-[#3D271D]/30 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3D271D] transition-colors hover:border-[#3D271D]"
             >
-              <span>Explore all formulations</span>
+              <span>Shop all products</span>
               <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
         </Reveal>
 
-        <StaggerGroup className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-3 lg:gap-x-8">
+        <StaggerGroup className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
           {featured.map((product, index) => (
             <StaggerItem key={product.id}>
               <ProductCard product={product} index={index} />

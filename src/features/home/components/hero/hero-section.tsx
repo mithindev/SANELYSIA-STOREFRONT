@@ -2,6 +2,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowDown, Droplet, ShieldCheck, Sun } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import Image from 'next/image';
 import {
   Reveal,
   MaskedLine,
@@ -9,7 +10,8 @@ import {
   StaggerItem,
   MarkerHighlight,
 } from '@/components/motion';
-import { HeroInteractiveStage } from './hero-interactive-stage';
+// Temporarily commented out while using simple hero image
+// import { HeroInteractiveStage } from './hero-interactive-stage';
 
 export function HeroSection() {
   return (
@@ -33,7 +35,7 @@ export function HeroSection() {
         </span>
       </div>
 
-      <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 grid items-center gap-10 pt-8 pb-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-10 lg:pt-10 lg:pb-16">
+      <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 grid min-h-[calc(100dvh-118px)] items-center gap-12 py-16 lg:min-h-[690px] lg:grid-cols-[0.92fr_1.08fr] lg:gap-10 lg:py-20">
         {/* ========================================================= */}
         {/* LEFT COLUMN: Editorial Typography, Copy, CTAs, Benefits   */}
         {/* ========================================================= */}
@@ -42,7 +44,7 @@ export function HeroSection() {
           <Reveal immediate delay={0.02} y={12}>
             <p className="flex items-center gap-2.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#C3A27B] inline-block" />
-              SCIENCE-INFORMED SKINCARE. MADE FOR YOU.
+              HONEST SKINCARE. MADE FOR DAILY USE.
             </p>
           </Reveal>
 
@@ -61,10 +63,9 @@ export function HeroSection() {
 
           {/* Supporting Description */}
           <Reveal immediate delay={0.16} y={16}>
-            <p className="mt-6 max-w-[430px] text-[14px] leading-[1.9] text-[#685346]">
-              Targeted brightening serums, oil-balancing care, and intensive overnight renewal—formulated
-              with Niacinamide, Vitamin C, Kojic Acid, Sepiwhite™, and soothing botanicals for a
-              clearer, more radiant-looking complexion.
+            <p className="mt-6 max-w-[410px] text-[14px] leading-[1.9] text-[#685346]">
+              Four targeted serums and an overnight cream made with Niacinamide, Vitamin C, Kojic Acid,
+              and Sepiwhite™ to help with dark spots, oil control, and uneven tone.
             </p>
           </Reveal>
 
@@ -88,7 +89,7 @@ export function HeroSection() {
                   size="md"
                   className="inline-flex items-center justify-center gap-3 group"
                 >
-                  <span>FIND YOUR RITUAL</span>
+                  <span>TAKE THE SKIN QUIZ</span>
                   <ArrowRight className="w-4 h-4 -rotate-45 stroke-[1.5] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Button>
               </Link>
@@ -135,10 +136,20 @@ export function HeroSection() {
         </div>
 
         {/* ========================================================= */}
-        {/* RIGHT COLUMN: Interactive Product Stage & Concern Strip   */}
+        {/* RIGHT COLUMN: Simple Hero Image (Interactive Stage paused) */}
         {/* ========================================================= */}
         <Reveal immediate delay={0.08} y={14}>
-          <HeroInteractiveStage />
+          {/* <HeroInteractiveStage /> */}
+          <div className="relative mx-auto aspect-[3/2] w-full max-w-[720px]">
+            <Image
+              src="/images/hero/master-collection.png"
+              alt="SAN ELYSIA four-serum collection — Balancing Serum, LumiVitaC, Sepiwhite Serum, and Clear Tone"
+              fill
+              priority
+              sizes="(max-width: 768px) 96vw, 720px"
+              className="object-contain object-center"
+            />
+          </div>
         </Reveal>
       </div>
 

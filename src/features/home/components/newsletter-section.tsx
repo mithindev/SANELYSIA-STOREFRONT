@@ -22,19 +22,19 @@ export function NewsletterSection() {
 
   return (
     <section className="relative overflow-hidden py-20 lg:py-24 bg-[#F3ECE2]/70">
-      <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 grid items-center gap-10 lg:grid-cols-2">
+      <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 grid items-center gap-9 lg:grid-cols-2">
         <Reveal>
           <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
             A little glow in your inbox
           </p>
-          <h2 className="mt-4 font-serif text-4xl lg:text-5xl font-medium tracking-tight text-[#3D271D]">
+          <h2 className="mt-4 font-serif text-4xl lg:text-5xl font-medium tracking-[-0.045em] leading-[1.15] text-[#3D271D]">
             Good things,
             <br />
             <MarkerHighlight className="italic font-normal text-[#3D271D]">
               gently delivered.
             </MarkerHighlight>
           </h2>
-          <p className="mt-4 text-sm leading-relaxed text-[#685346] max-w-md">
+          <p className="mt-4 text-sm leading-7 text-[#685346] max-w-md">
             Be first to discover new clinical rituals, formulation notes, and receive 10% off your initial order.
           </p>
         </Reveal>
@@ -49,11 +49,11 @@ export function NewsletterSection() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.35, ease: LUXURY_EASE }}
-                className="border border-[#3D271D]/20 bg-[#FAF7F2] p-8 rounded-xs shadow-xs"
+                className="border border-[#3D271D]/20 bg-[#FAF7F2] p-7 rounded-xs shadow-xs"
               >
                 <Check size={24} className="text-[#5A3825]" />
                 <h3 className="mt-3 font-serif text-2xl text-[#3D271D]">You’re on the list.</h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#685346]">
+                <p className="mt-3 text-sm leading-7 text-[#685346]">
                   Welcome to our community. Check your inbox shortly for your 10% welcome invitation.
                 </p>
               </motion.div>

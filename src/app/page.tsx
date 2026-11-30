@@ -6,7 +6,6 @@ import { QuizCalloutSection } from '@/features/home/components/quiz-callout-sect
 import { CommunitySection } from '@/features/home/components/community-section';
 import { JournalSection } from '@/features/home/components/journal-section';
 import { FaqSection } from '@/features/home/components/faq-section';
-import { NewsletterSection } from '@/features/home/components/newsletter-section';
 
 export default function HomePage() {
   return (
@@ -19,7 +18,6 @@ export default function HomePage() {
       <CommunitySection />
       <JournalSection />
       <FaqSection />
-      <NewsletterSection />
     </>
   );
 }

@@ -19,7 +19,7 @@ export function CommunitySection() {
         </span>
       </div>
 
-      <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 grid items-center gap-10 lg:grid-cols-[1.3fr_1fr]">
+      <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 grid items-center gap-9 lg:grid-cols-[1.3fr_1fr]">
         <Reveal>
           <Quote size={30} strokeWidth={1} className="text-[#C3A27B]" />
           <blockquote className="mt-5 max-w-2xl font-serif text-3xl leading-snug sm:text-4xl text-[#3D271D] font-normal">
@@ -32,13 +32,12 @@ export function CommunitySection() {
           </p>
         </Reveal>
 
-        <Reveal delay={0.14} className="border-l border-[#3D271D]/20 pl-7 lg:pl-10">
+        <Reveal delay={0.14} className="border-l border-[#3D271D]/20 pl-7">
           <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
-            Real rituals. Honest experiences.
+            Real routines. Honest reviews.
           </p>
-          <p className="mt-4 text-sm leading-relaxed text-[#685346]">
-            Every glow story starts somewhere. Our community values thoughtful formulation over hype —
-            read honest experiences or share what your daily ritual feels like.
+          <p className="mt-4 text-sm leading-7 text-[#685346]">
+            See how customers actually use our serums and night cream — or share your own experience.
           </p>
           <Link
             href="/reviews"

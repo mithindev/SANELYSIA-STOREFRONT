@@ -25,21 +25,21 @@ export function JournalIndexView() {
   }, [selectedCategory]);
 
   return (
-    <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 py-14 lg:py-20">
+    <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 py-16 lg:py-20">
       <Reveal immediate>
         <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
           NOTES FOR A SOFTER EVERYDAY
         </p>
         <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
-          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-[#3D271D]">
+          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.045em] leading-[1.1] text-[#3D271D]">
             The skin{' '}
             <MarkerHighlight immediate delay={0.28} className="italic font-normal text-[#3D271D]">
               journal.
             </MarkerHighlight>
           </h1>
           <p className="max-w-[420px] text-sm leading-relaxed text-[#685346]">
-            A sanctuary for thoughtful skincare, barrier biology, and the small art of caring for
-            yourself without rush. Put the kettle on. Stay a little.
+            Practical guides on active ingredients, skin barrier care, and building a simple daily
+            routine without the guesswork.
           </p>
         </div>
       </Reveal>

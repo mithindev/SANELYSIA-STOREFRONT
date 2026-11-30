@@ -9,7 +9,7 @@ export default function BenefitsPage() {
     <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 py-14 lg:py-20">
       <Reveal immediate>
         <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
-          DAILY RITUAL CADENCE
+          AM &amp; PM ROUTINE
         </p>
       </Reveal>
       <h1 className="mt-4 font-serif text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-[#3D271D]">
@@ -35,7 +35,7 @@ export default function BenefitsPage() {
         <StaggerItem className="border border-[#3D271D]/20 bg-[#FAF7F2] p-8 rounded-xs shadow-xs">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#5A3825]">
             <Sun size={18} className="text-[#C3A27B]" />
-            <span>The Morning Glow & Balance Protocol</span>
+            <span>Morning Routine</span>
           </div>
           <h2 className="mt-3 font-serif text-2xl text-[#3D271D]">Brighten, Balance & Protect</h2>
           <p className="mt-2 text-xs text-[#685346] leading-relaxed">
@@ -66,7 +66,7 @@ export default function BenefitsPage() {
         <StaggerItem className="border border-[#3D271D]/20 bg-[#F3ECE2]/80 p-8 rounded-xs shadow-xs">
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#5A3825]">
             <Moon size={18} className="text-[#5A3825]" />
-            <span>The Evening Pigmentation & Renewal Protocol</span>
+            <span>Evening Routine</span>
           </div>
           <h2 className="mt-3 font-serif text-2xl text-[#3D271D]">Target Tone & Replenish</h2>
           <p className="mt-2 text-xs text-[#685346] leading-relaxed">

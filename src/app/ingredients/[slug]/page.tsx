@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Check, Leaf } from 'lucide-react';
 import { ingredients } from '@/data/ingredients';
-import { catalogProducts } from '@/data/catalog';
+import { getStorefrontCatalogSafe } from '@/lib/backend/storefront-data';
 import { ProductCard } from '@/components/ui/product-card';
 
 interface IngredientDetailPageProps {
@@ -23,8 +23,8 @@ export default async function IngredientDetailPage({ params }: IngredientDetailP
     notFound();
   }
 
-  // Find products that contain this ingredient
-  const relatedProducts = catalogProducts.filter((p) =>
+  const { items } = await getStorefrontCatalogSafe({ limit: 24 });
+  const relatedProducts = items.filter((p) =>
     ingredient.foundInSlugs.includes(p.slug)
   );
 

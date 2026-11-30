@@ -25,21 +25,21 @@ export function RitualInvitationSection() {
           <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
             Consistency feels good.
           </p>
-          <h2 className="mt-4 font-serif text-4xl lg:text-5xl font-medium tracking-tight text-[#3D271D]">
-            Daytime clarity.
+          <h2 className="mt-4 font-serif text-4xl lg:text-5xl font-medium tracking-[-0.045em] leading-[1.15] text-[#3D271D]">
+            Morning care.
             <br />
             <MarkerHighlight className="italic font-normal text-[#3D271D]">
-              Overnight renewal.
+              Night repair.
             </MarkerHighlight>
           </h2>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-[#685346]">
-            Pair your targeted morning or evening serum with our Intensive Brightening Night Cream
-            for a coordinated routine that supports tone clarity, hydration, and barrier comfort.
+          <p className="mt-5 max-w-md text-sm leading-7 text-[#685346]">
+            Use a targeted serum during the day and our Night Cream before bed to keep skin hydrated,
+            calm, and even-toned.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <Link href="/shop?category=bundles">
               <Button variant="primary" size="md" className="group inline-flex items-center gap-3">
-                <span>Discover ritual bundles</span>
+                <span>Shop AM / PM sets</span>
                 <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
               </Button>
             </Link>
@@ -74,7 +74,7 @@ export function RitualInvitationSection() {
             </StaggerItem>
           </StaggerGroup>
 
-          <p className="border-t border-[#3D271D]/15 pt-5 text-[11px] leading-relaxed text-[#8E7B6F]">
+          <p className="border-t border-[#3D271D]/15 pt-5 text-[11px] leading-6 text-[#8E7B6F]">
             Complimentary insured shipping across India on orders over ₹2,500. Always finish daytime
             routines with sunscreen.
           </p>

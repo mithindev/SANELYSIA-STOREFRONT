@@ -5,7 +5,16 @@ import {
   StorefrontInfoDTO,
   CatalogProductDTO,
   ProductDetailDTO,
+  ResolveVariantResponseDTO,
   CartDTO,
+  CheckoutInitiateRequestDTO,
+  CheckoutInitiateResponseDTO,
+  CheckoutConfirmRequestDTO,
+  CheckoutConfirmResponseDTO,
+  OrderTrackingDTO,
+  OtpSendResponseDTO,
+  OtpVerifyResponseDTO,
+  CustomerAddressDTO,
 } from './contracts/storefront';
 import { StorefrontApiError } from './errors';
 
@@ -15,6 +24,7 @@ interface ClientOptions {
   cache?: RequestCache;
   revalidate?: number | false;
   tags?: string[];
+  idempotencyKey?: string;
 }
 
 export class StorefrontBackendClient {
@@ -32,7 +42,14 @@ export class StorefrontBackendClient {
     body?: unknown,
     options: ClientOptions = {}
   ): Promise<ApiResponse<T>> {
-    const { timeoutMs = 8000, sessionToken, cache = 'default', revalidate, tags } = options;
+    const {
+      timeoutMs = 10000,
+      sessionToken,
+      cache = 'default',
+      revalidate,
+      tags,
+      idempotencyKey,
+    } = options;
     const url = `${this.baseUrl}${endpoint}`;
 
     const headers: Record<string, string> = {
@@ -42,6 +59,10 @@ export class StorefrontBackendClient {
 
     if (sessionToken) {
       headers['x-session-token'] = sessionToken;
+    }
+
+    if (idempotencyKey) {
+      headers['x-idempotency-key'] = idempotencyKey;
     }
 
     const controller = new AbortController();
@@ -92,26 +113,27 @@ export class StorefrontBackendClient {
   }
 
   /**
-   * Fetches storefront branding, metadata and announcement banner
+   * Fetches storefront branding, metadata, topCategories, and shipping config.
    */
   async getStoreInfo(options: ClientOptions = {}): Promise<StorefrontInfoDTO> {
     const res = await this.request<StorefrontInfoDTO>(
       '/api/v1/storefront/info',
       'GET',
       undefined,
-      { revalidate: 3600, tags: ['storefront-info'], ...options }
+      { revalidate: 300, tags: ['storefront-info'], ...options }
     );
     return res.data;
   }
 
   /**
-   * Fetches public catalog products with live stock
+   * Fetches public catalog products with live stock and dynamic facets.
    */
   async getCatalog(
     params: {
       query?: string;
       category?: string;
       badge?: string;
+      concern?: string;
       sort?: string;
       page?: number;
       limit?: number;
@@ -120,8 +142,9 @@ export class StorefrontBackendClient {
   ): Promise<ApiResponse<CatalogProductDTO[]>> {
     const searchParams = new URLSearchParams();
     if (params.query) searchParams.set('query', params.query);
-    if (params.category) searchParams.set('category', params.category);
+    if (params.category && params.category !== 'all') searchParams.set('category', params.category);
     if (params.badge) searchParams.set('badge', params.badge);
+    if (params.concern && params.concern !== 'all') searchParams.set('concern', params.concern);
     if (params.sort) searchParams.set('sort', params.sort);
     if (params.page) searchParams.set('page', String(params.page));
     if (params.limit) searchParams.set('limit', String(params.limit));
@@ -131,26 +154,44 @@ export class StorefrontBackendClient {
 
     return this.request<CatalogProductDTO[]>(endpoint, 'GET', undefined, {
       revalidate: 60,
-      tags: ['catalog'],
+      tags: ['storefront-catalog'],
       ...options,
     });
   }
 
   /**
-   * Fetches detailed PDP information by slug
+   * Fetches detailed PDP information by slug.
    */
   async getProductBySlug(slug: string, options: ClientOptions = {}): Promise<ProductDetailDTO> {
     const res = await this.request<ProductDetailDTO>(
       `/api/v1/storefront/products/${encodeURIComponent(slug)}`,
       'GET',
       undefined,
-      { revalidate: 60, tags: [`product-${slug}`], ...options }
+      { revalidate: 60, tags: ['storefront-catalog', `product:${slug}`], ...options }
     );
     return res.data;
   }
 
   /**
-   * Fetches current session cart
+   * Resolves a variant by attribute map.
+   */
+  async resolveVariant(
+    slug: string,
+    attributes: Record<string, string>,
+    options: ClientOptions = {}
+  ): Promise<ResolveVariantResponseDTO> {
+    const qs = new URLSearchParams({ attributes: JSON.stringify(attributes) }).toString();
+    const res = await this.request<ResolveVariantResponseDTO>(
+      `/api/v1/storefront/products/${encodeURIComponent(slug)}/resolve-variant?${qs}`,
+      'GET',
+      undefined,
+      { cache: 'no-store', ...options }
+    );
+    return res.data;
+  }
+
+  /**
+   * Fetches current session cart.
    */
   async getCart(sessionToken: string, options: ClientOptions = {}): Promise<CartDTO> {
     const res = await this.request<CartDTO>(
@@ -161,7 +202,163 @@ export class StorefrontBackendClient {
     );
     return res.data;
   }
+
+  /**
+   * Adds, sets quantity, or removes (quantity <= 0) an item in the session cart.
+   */
+  async updateCartItem(
+    sessionToken: string,
+    payload: { listingId: string; quantity: number; variantId?: string | null },
+    options: ClientOptions = {}
+  ): Promise<CartDTO> {
+    const res = await this.request<CartDTO>(
+      '/api/v1/storefront/cart/items',
+      'POST',
+      payload,
+      { cache: 'no-store', sessionToken, ...options }
+    );
+    return res.data;
+  }
+
+  /**
+   * Applies a promotional coupon code to the session cart.
+   */
+  async applyCoupon(
+    sessionToken: string,
+    code: string,
+    options: ClientOptions = {}
+  ): Promise<CartDTO> {
+    const res = await this.request<CartDTO>(
+      '/api/v1/storefront/cart/coupon',
+      'POST',
+      { code },
+      { cache: 'no-store', sessionToken, ...options }
+    );
+    return res.data;
+  }
+
+  /**
+   * Removes an applied coupon code from the session cart.
+   */
+  async removeCoupon(sessionToken: string, options: ClientOptions = {}): Promise<CartDTO> {
+    const res = await this.request<CartDTO>(
+      '/api/v1/storefront/cart/coupon',
+      'DELETE',
+      undefined,
+      { cache: 'no-store', sessionToken, ...options }
+    );
+    return res.data;
+  }
+
+  /**
+   * Initiates checkout, creates a PENDING_PAYMENT order + 10-min StockHold, and optional Razorpay order.
+   */
+  async initiateCheckout(
+    sessionToken: string,
+    payload: CheckoutInitiateRequestDTO,
+    options: ClientOptions = {}
+  ): Promise<CheckoutInitiateResponseDTO> {
+    const res = await this.request<CheckoutInitiateResponseDTO>(
+      '/api/v1/storefront/checkout/initiate',
+      'POST',
+      payload,
+      {
+        cache: 'no-store',
+        sessionToken,
+        idempotencyKey: payload.idempotencyKey,
+        timeoutMs: 15000,
+        ...options,
+      }
+    );
+    return res.data;
+  }
+
+  /**
+   * Confirms checkout payment (Razorpay signature or COD) and commits fulfillment packages.
+   */
+  async confirmCheckout(
+    sessionToken: string,
+    payload: CheckoutConfirmRequestDTO,
+    options: ClientOptions = {}
+  ): Promise<CheckoutConfirmResponseDTO> {
+    const res = await this.request<CheckoutConfirmResponseDTO>(
+      '/api/v1/storefront/checkout/confirm',
+      'POST',
+      payload,
+      { cache: 'no-store', sessionToken, timeoutMs: 15000, ...options }
+    );
+    return res.data;
+  }
+
+  /**
+   * Public order tracking by orderNumber.
+   */
+  async trackOrder(orderNumber: string, options: ClientOptions = {}): Promise<OrderTrackingDTO> {
+    const res = await this.request<OrderTrackingDTO>(
+      `/api/v1/storefront/orders/track?orderNumber=${encodeURIComponent(orderNumber.trim())}`,
+      'GET',
+      undefined,
+      { cache: 'no-store', ...options }
+    );
+    return res.data;
+  }
+
+  /**
+   * Sends a 6-digit phone OTP for shopper verification.
+   */
+  async sendOtp(phone: string, options: ClientOptions = {}): Promise<OtpSendResponseDTO> {
+    const res = await this.request<never>(
+      '/api/v1/storefront/auth/otp/send',
+      'POST',
+      { phone },
+      { cache: 'no-store', ...options }
+    );
+    return res as unknown as OtpSendResponseDTO;
+  }
+
+  /**
+   * Verifies a 6-digit phone OTP, links cart, and returns customer profile + saved addresses.
+   */
+  async verifyOtp(
+    sessionToken: string,
+    phone: string,
+    otp: string,
+    options: ClientOptions = {}
+  ): Promise<OtpVerifyResponseDTO> {
+    const res = await this.request<OtpVerifyResponseDTO>(
+      '/api/v1/storefront/auth/otp/verify',
+      'POST',
+      { phone, otp },
+      { cache: 'no-store', sessionToken, ...options }
+    );
+    return res.data;
+  }
+
+  /**
+   * Saves a delivery address for a verified customer.
+   */
+  async saveCustomerAddress(
+    payload: {
+      phone: string;
+      name: string;
+      addressLine1: string;
+      addressLine2?: string | null;
+      city: string;
+      state: string;
+      pincode: string;
+      type?: 'HOME' | 'WORK' | 'OTHER';
+      isDefault?: boolean;
+    },
+    options: ClientOptions = {}
+  ): Promise<CustomerAddressDTO> {
+    const res = await this.request<CustomerAddressDTO>(
+      '/api/v1/storefront/customer/addresses',
+      'POST',
+      payload,
+      { cache: 'no-store', ...options }
+    );
+    return res.data;
+  }
 }
 
-// Global server-only singleton instance
 export const backendClient = new StorefrontBackendClient();

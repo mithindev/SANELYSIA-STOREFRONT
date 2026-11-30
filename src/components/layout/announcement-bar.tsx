@@ -8,16 +8,16 @@ export interface AnnouncementBarProps {
 }
 
 export function AnnouncementBar({
-  message = 'A little care. A balanced, healthy-looking glow.',
-  linkText = 'Discover your everyday ritual',
-  linkHref = '#ritual',
+  message = 'Free shipping across India on orders over ₹2,500',
+  linkText = 'Track Order',
+  linkHref = '/orders/track',
 }: AnnouncementBarProps) {
   return (
     <aside
       aria-label="Announcement"
       className="bg-[#3D271D] text-[#FAF7F2] py-2 px-4 border-b border-[#2B1B14] relative z-40"
     >
-      <div className="max-w-[1400px] mx-auto flex items-center justify-center text-center text-[11px] sm:text-xs tracking-[0.16em] uppercase font-sans font-normal">
+      <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 flex items-center justify-center text-center text-[10px] tracking-[0.12em] uppercase font-sans font-medium">
         <span className="opacity-95">{message}</span>
         {linkText && (
           <>

@@ -9,10 +9,10 @@ describe('HeroSection component', () => {
     expect(screen.getByText(/naturally./i)).toBeInTheDocument();
   });
 
-  it('renders the science-informed skincare eyebrow', () => {
+  it('renders the hero skincare eyebrow', () => {
     render(<HeroSection />);
     expect(
-      screen.getByText(/SCIENCE-INFORMED SKINCARE\. MADE FOR YOU\./i)
+      screen.getByText(/HONEST SKINCARE\. MADE FOR DAILY USE\./i)
     ).toBeInTheDocument();
   });
 
@@ -22,7 +22,7 @@ describe('HeroSection component', () => {
       screen.getByRole('button', { name: /EXPLORE THE COLLECTION/i })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: /FIND YOUR RITUAL/i })
+      screen.getByRole('button', { name: /TAKE THE SKIN QUIZ/i })
     ).toBeInTheDocument();
   });
 
@@ -33,14 +33,22 @@ describe('HeroSection component', () => {
     expect(screen.getByText(/FULL INCI/i)).toBeInTheDocument();
   });
 
-  it('renders the editorial ritual card and bottom indicator', () => {
+  it('renders the simple hero collection image', () => {
+    render(<HeroSection />);
+    expect(
+      screen.getByAltText(/SAN ELYSIA four-serum collection/i)
+    ).toBeInTheDocument();
+  });
+
+  // Skipped while HeroInteractiveStage is temporarily commented out
+  it.skip('renders the editorial ritual card and bottom indicator', () => {
     render(<HeroSection />);
     expect(screen.getByText('01 — THE EVERYDAY RITUAL')).toBeInTheDocument();
     expect(screen.getByText('Four precision formulas.')).toBeInTheDocument();
     expect(screen.getByText('A THOUGHTFUL APPROACH TO SKINCARE')).toBeInTheDocument();
   });
 
-  it('renders all 4 authentic serum bottles and supports continuous bottle-to-bottle transitions', async () => {
+  it.skip('renders all 4 authentic serum bottles and supports continuous bottle-to-bottle transitions', async () => {
     render(<HeroSection />);
 
     const balancingBtn = screen.getByRole('button', {
@@ -130,7 +138,7 @@ describe('HeroSection component', () => {
     expect(lumiBtn).toHaveAttribute('aria-pressed', 'false');
   });
 
-  it('selects matching product spotlight when clicking a skin concern macro card', () => {
+  it.skip('selects matching product spotlight when clicking a skin concern macro card', () => {
     render(<HeroSection />);
 
     const oilConcernBtn = screen.getByRole('button', {
