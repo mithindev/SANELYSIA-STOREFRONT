@@ -36,44 +36,98 @@ describe('HeroSection component', () => {
   it('renders the editorial ritual card and bottom indicator', () => {
     render(<HeroSection />);
     expect(screen.getByText('01 — THE EVERYDAY RITUAL')).toBeInTheDocument();
-    expect(screen.getByText('Five purposeful formulas.')).toBeInTheDocument();
+    expect(screen.getByText('Four precision formulas.')).toBeInTheDocument();
     expect(screen.getByText('A THOUGHTFUL APPROACH TO SKINCARE')).toBeInTheDocument();
   });
 
-  it('renders all 5 interactive product bottles and reveals 4 active ingredient splash cards on click', async () => {
+  it('renders all 4 authentic serum bottles and supports continuous bottle-to-bottle transitions', async () => {
     render(<HeroSection />);
 
-    const clearToneBtn = screen.getByRole('button', {
-      name: /Inspect ingredients for Clear Tone/i,
+    const balancingBtn = screen.getByRole('button', {
+      name: /Inspect ingredients for Balancing Serum/i,
     });
-    expect(clearToneBtn).toHaveAttribute('aria-pressed', 'false');
-
-    fireEvent.click(clearToneBtn);
-
-    expect(clearToneBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Kojic Acid')).toBeInTheDocument();
-    expect(screen.getByText('Azelaic Acid')).toBeInTheDocument();
-    expect(screen.getByText('Licorice Extract')).toBeInTheDocument();
-    expect(screen.getByText('Camellia Leaf')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Add to bag/i })).toBeInTheDocument();
-
-    // Switching directly to LumiVitaC updates splash ingredients
     const lumiBtn = screen.getByRole('button', {
       name: /Inspect ingredients for LumiVitaC/i,
     });
-    fireEvent.click(lumiBtn);
-    expect(lumiBtn).toHaveAttribute('aria-pressed', 'true');
+    const sepiwhiteBtn = screen.getByRole('button', {
+      name: /Inspect ingredients for Sepiwhite Serum/i,
+    });
+    const clearToneBtn = screen.getByRole('button', {
+      name: /Inspect ingredients for Clear Tone/i,
+    });
+
+    expect(balancingBtn).toBeInTheDocument();
+    expect(lumiBtn).toBeInTheDocument();
+    expect(sepiwhiteBtn).toBeInTheDocument();
+    expect(clearToneBtn).toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /Inspect ingredients for Night Elixir/i })
+    ).not.toBeInTheDocument();
+
+    expect(clearToneBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // 1. Click Clear Tone -> unveils Clear Tone formula + verified pricing & 4 actives
+    fireEvent.click(clearToneBtn);
+    expect(clearToneBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('₹1,750')).toBeInTheDocument();
+    expect(screen.getByText('Kojic Acid')).toBeInTheDocument();
+    expect(screen.getByText('Azelaic Acid')).toBeInTheDocument();
+    expect(screen.getByText('Licorice Extract')).toBeInTheDocument();
+    expect(screen.getByText('Camellia Extract')).toBeInTheDocument();
+
+    // Quick add-to-bag state updates cleanly
+    const addBtn = screen.getByRole('button', { name: /Add to bag/i });
+    fireEvent.click(addBtn);
+    expect(screen.getByText('Added to bag')).toBeInTheDocument();
+
+    // 2. Rapid switch directly to Sepiwhite Serum bottle while zoomed
+    fireEvent.click(sepiwhiteBtn);
     await waitFor(() => {
+      expect(sepiwhiteBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(clearToneBtn).toHaveAttribute('aria-pressed', 'false');
+      expect(screen.getByText('₹1,850')).toBeInTheDocument();
+      expect(screen.getByText('Sepiwhite™')).toBeInTheDocument();
+      expect(screen.getByText('Pea & Quinoa')).toBeInTheDocument();
+    });
+
+    // 3. Switch via inline formula tab to LumiVitaC
+    const lumiTab = screen.getByRole('tab', { name: 'LumiVitaC' });
+    fireEvent.click(lumiTab);
+    await waitFor(() => {
+      expect(lumiBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText('₹1,650')).toBeInTheDocument();
       expect(screen.getByText('Vitamin C')).toBeInTheDocument();
       expect(screen.getByText('Glutathione')).toBeInTheDocument();
     });
 
-    // Pressing Escape collapses back to resting podium view
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(lumiBtn).toHaveAttribute('aria-pressed', 'false');
+    // 4. Switch to Balancing Serum via bottle button, then close via Return to collection
+    fireEvent.click(balancingBtn);
     await waitFor(() => {
-      expect(screen.queryByRole('button', { name: /Close ingredient view/i })).not.toBeInTheDocument();
+      expect(balancingBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByText('₹1,450')).toBeInTheDocument();
+      expect(screen.getByText('Zinc PCA')).toBeInTheDocument();
+      expect(screen.getByText('Aloe & Cucumber')).toBeInTheDocument();
     });
+
+    const closeBtn = screen.getByRole('button', { name: /Close ingredient view/i });
+    fireEvent.click(closeBtn);
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: /Close ingredient view/i })
+      ).not.toBeInTheDocument();
+    });
+    expect(balancingBtn).toHaveAttribute('aria-pressed', 'false');
+
+    // 5. Escape collapses active selection
+    fireEvent.click(lumiBtn);
+    expect(lumiBtn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => {
+      expect(
+        screen.queryByRole('button', { name: /Close ingredient view/i })
+      ).not.toBeInTheDocument();
+    });
+    expect(lumiBtn).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('selects matching product spotlight when clicking a skin concern macro card', () => {

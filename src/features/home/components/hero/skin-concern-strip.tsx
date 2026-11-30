@@ -17,7 +17,7 @@ export function SkinConcernStrip({
     <div
       role="group"
       aria-label="Shop formulas by skin concern"
-      className="grid grid-cols-3 gap-2.5 sm:gap-3"
+      className="grid grid-cols-3 gap-2.5"
     >
       {HERO_CONCERN_CARDS.map((card) => {
         const isMatched = activeProductSlug === card.targetProductSlug;
@@ -30,27 +30,25 @@ export function SkinConcernStrip({
             onClick={() => onSelectConcern(card.targetProductSlug)}
             aria-pressed={isMatched}
             aria-label={`Inspect formula for ${card.labelLine1} ${card.labelLine2 ?? ''}`}
-            className={`group relative aspect-[4/4.3] w-full overflow-hidden rounded-xl border text-left transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A3825] focus-visible:ring-offset-2 ${
+            className={`group relative aspect-[4/3.6] w-full overflow-hidden rounded-lg text-left transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A3825] focus-visible:ring-offset-2 ${
               isMatched
-                ? 'border-[#C3A27B] ring-2 ring-[#C3A27B]/75 shadow-[0_14px_30px_-10px_rgba(90,56,37,0.35)] -translate-y-0.5'
-                : 'border-[#E7DDD2] hover:border-[#C3A27B]/80 hover:-translate-y-0.5 shadow-sm'
+                ? 'ring-2 ring-[#C3A27B] ring-offset-2 ring-offset-[#FAF7F2]'
+                : 'opacity-90 hover:opacity-100'
             }`}
           >
             <Image
               src={card.imageSrc}
               alt={card.alt}
               fill
-              sizes="(max-width: 768px) 30vw, 145px"
+              sizes="(max-width: 768px) 30vw, 130px"
               className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
             />
 
-            {/* Subtle warm lower vignette for crisp curved white text */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2C1A11]/65 via-transparent to-[#2C1A11]/10"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#2C1A11]/60 via-transparent to-transparent"
             />
 
-            {/* Crisp vector circular diagnostic reticule & curved typography */}
             <svg
               viewBox="0 0 100 100"
               aria-hidden="true"
@@ -68,13 +66,13 @@ export function SkinConcernStrip({
                 cy={card.reticuleOffset.cy}
                 r={card.reticuleOffset.r}
                 fill="none"
-                stroke={isMatched ? 'rgba(245, 213, 184, 0.95)' : 'rgba(250, 247, 242, 0.72)'}
-                strokeWidth={isMatched ? '1.3' : '0.85'}
+                stroke={isMatched ? 'rgba(245, 213, 184, 0.95)' : 'rgba(250, 247, 242, 0.65)'}
+                strokeWidth={isMatched ? '1.2' : '0.8'}
                 className="transition-all duration-300"
               />
               <text
                 fill="#FAF7F2"
-                fontSize="6.7"
+                fontSize="6.6"
                 fontWeight="700"
                 letterSpacing="0.85"
                 className="font-sans uppercase"
@@ -90,12 +88,12 @@ export function SkinConcernStrip({
               {card.labelLine2 && (
                 <text
                   x="50"
-                  y="93.5"
+                  y="93"
                   textAnchor="middle"
                   fill="#F5D5B8"
                   fontSize="5.8"
                   fontWeight="700"
-                  letterSpacing="0.95"
+                  letterSpacing="0.9"
                   className="font-sans uppercase"
                 >
                   {card.labelLine2}

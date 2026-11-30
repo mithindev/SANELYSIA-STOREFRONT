@@ -1,0 +1,108 @@
+{
+  "canvas": {
+    "width": 1024,
+    "height": 682,
+    "aspectRatio": "1024/682"
+  },
+  "layers": {
+    "stone": [
+      "stone/rear-stone.png",
+      "stone/foreground-stone.png"
+    ],
+    "botanical": [
+      "botanical/foliage.png",
+      "botanical/white-flowers.png",
+      "botanical/lavender.png",
+      "botanical/citrus.png",
+      "botanical/droplets.png"
+    ],
+    "environment": "collection/environment.png",
+    "master": "collection/collection-master.png"
+  },
+  "bottles": [
+    {
+      "key": "lumivita",
+      "productAsset": "products/lumivita-c.png",
+      "shadowAsset": "shadows/lumivita-shadow.png",
+      "nativeDimensions": {
+        "width": 270,
+        "height": 766
+      },
+      "normalizedPlacement": {
+        "leftPercent": 45,
+        "bottomPercent": 36.6,
+        "heightPercent": 60,
+        "zIndex": 16
+      },
+      "canvasRect": {
+        "x": 389,
+        "y": 23,
+        "width": 144,
+        "height": 409
+      }
+    },
+    {
+      "key": "clear-tone",
+      "productAsset": "products/clear-tone-serum.png",
+      "shadowAsset": "shadows/clear-tone-shadow.png",
+      "nativeDimensions": {
+        "width": 270,
+        "height": 765
+      },
+      "normalizedPlacement": {
+        "leftPercent": 79.2,
+        "bottomPercent": 22.9,
+        "heightPercent": 62.5,
+        "zIndex": 18
+      },
+      "canvasRect": {
+        "x": 736,
+        "y": 100,
+        "width": 150,
+        "height": 426
+      }
+    },
+    {
+      "key": "balancing",
+      "productAsset": "products/balancing-serum.png",
+      "shadowAsset": "shadows/balancing-shadow.png",
+      "nativeDimensions": {
+        "width": 283,
+        "height": 902
+      },
+      "normalizedPlacement": {
+        "leftPercent": 24.4,
+        "bottomPercent": 17.2,
+        "heightPercent": 63,
+        "zIndex": 20
+      },
+      "canvasRect": {
+        "x": 183,
+        "y": 135,
+        "width": 135,
+        "height": 430
+      }
+    },
+    {
+      "key": "sepiwhite",
+      "productAsset": "products/sepiwhite-serum.png",
+      "shadowAsset": "shadows/sepiwhite-shadow.png",
+      "nativeDimensions": {
+        "width": 223,
+        "height": 635
+      },
+      "normalizedPlacement": {
+        "leftPercent": 61.6,
+        "bottomPercent": 15,
+        "heightPercent": 62,
+        "zIndex": 22
+      },
+      "canvasRect": {
+        "x": 557,
+        "y": 157,
+        "width": 149,
+        "height": 423
+      }
+    }
+  ]
+}
