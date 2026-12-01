@@ -1,8 +1,21 @@
 import 'server-only';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import { StorefrontApiError } from './errors';
 import { SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from './session';
+
+/**
+ * Extracts the client IP address from incoming Next.js request headers for backend rate limiting.
+ */
+export function getClientIp(request: NextRequest): string | undefined {
+  const xff = request.headers.get('x-forwarded-for');
+  if (xff) {
+    const first = xff.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get('x-real-ip')?.trim();
+  return realIp || undefined;
+}
 
 export function jsonWithSession(
   data: unknown,

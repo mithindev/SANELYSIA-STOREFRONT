@@ -288,6 +288,7 @@ export interface CheckoutInitiateRequestDTO {
   customerNotes?: string;
   addressId?: string | null;
   idempotencyKey?: string;
+  verificationToken?: string;
   buyNowItem?: {
     listingId: string;
     variantId?: string | null;
@@ -412,6 +413,7 @@ export interface OtpSendResponseDTO {
 export interface OtpVerifyResponseDTO {
   verified: boolean;
   channel?: 'PHONE' | 'EMAIL';
+  verificationToken?: string;
   isNewCustomer?: boolean;
   customer: {
     id: string | null;

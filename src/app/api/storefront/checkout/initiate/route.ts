@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { backendClient } from '@/lib/backend/client';
 import { getOrCreateSessionToken } from '@/lib/backend/session';
-import { handleBffError, jsonWithSession } from '@/lib/backend/bff';
+import { getClientIp, handleBffError, jsonWithSession } from '@/lib/backend/bff';
 
 const initiateSchema = z.object({
   customerName: z.string().trim().min(2, 'Full name must be at least 2 characters').max(100),
@@ -18,6 +18,7 @@ const initiateSchema = z.object({
   customerNotes: z.string().trim().max(500).optional(),
   addressId: z.string().uuid().optional().nullable(),
   idempotencyKey: z.string().trim().min(8).max(128).optional(),
+  verificationToken: z.string().trim().min(10).max(1024).optional().nullable(),
   buyNowItem: z
     .object({
       listingId: z.string().uuid(),
@@ -32,10 +33,16 @@ export async function POST(request: NextRequest) {
   try {
     const parsed = initiateSchema.parse(await request.json());
     const session = await getOrCreateSessionToken();
-    const result = await backendClient.initiateCheckout(session.token, {
-      ...parsed,
-      customerEmail: parsed.customerEmail || undefined,
-    });
+    const forwardedFor = getClientIp(request);
+    const result = await backendClient.initiateCheckout(
+      session.token,
+      {
+        ...parsed,
+        customerEmail: parsed.customerEmail || undefined,
+        verificationToken: parsed.verificationToken || undefined,
+      },
+      { forwardedFor }
+    );
     return jsonWithSession(result, session);
   } catch (err) {
     return handleBffError(err);

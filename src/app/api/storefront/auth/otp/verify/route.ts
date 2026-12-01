@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { z } from 'zod';
 import { backendClient } from '@/lib/backend/client';
 import { getOrCreateSessionToken } from '@/lib/backend/session';
-import { handleBffError, jsonWithSession } from '@/lib/backend/bff';
+import { getClientIp, handleBffError, jsonWithSession } from '@/lib/backend/bff';
 
 const verifyOtpSchema = z
   .object({
@@ -24,7 +24,8 @@ export async function POST(request: NextRequest) {
   try {
     const payload = verifyOtpSchema.parse(await request.json());
     const session = await getOrCreateSessionToken();
-    const result = await backendClient.verifyOtp(session.token, payload);
+    const forwardedFor = getClientIp(request);
+    const result = await backendClient.verifyOtp(session.token, payload, { forwardedFor });
     return jsonWithSession(result, session);
   } catch (err) {
     return handleBffError(err);

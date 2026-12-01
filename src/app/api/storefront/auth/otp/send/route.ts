@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { backendClient } from '@/lib/backend/client';
-import { handleBffError } from '@/lib/backend/bff';
+import { getOrCreateSessionToken, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS } from '@/lib/backend/session';
+import { getClientIp, handleBffError } from '@/lib/backend/bff';
 
 const sendOtpSchema = z
   .object({
@@ -22,8 +23,17 @@ const sendOtpSchema = z
 export async function POST(request: NextRequest) {
   try {
     const payload = sendOtpSchema.parse(await request.json());
-    const result = await backendClient.sendOtp(payload);
-    return NextResponse.json(result);
+    const session = await getOrCreateSessionToken();
+    const forwardedFor = getClientIp(request);
+    const result = await backendClient.sendOtp(payload, {
+      sessionToken: session.token,
+      forwardedFor,
+    });
+    const response = NextResponse.json(result);
+    if (session.isNew) {
+      response.cookies.set(SESSION_COOKIE_NAME, session.token, SESSION_COOKIE_OPTIONS);
+    }
+    return response;
   } catch (err) {
     return handleBffError(err);
   }

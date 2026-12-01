@@ -75,7 +75,9 @@ export function CheckoutView() {
   const [otpMessage, setOtpMessage] = React.useState<string | null>(null);
   const [otpError, setOtpError] = React.useState<string | null>(null);
   const [otpBusy, setOtpBusy] = React.useState(false);
+  const [resendCooldown, setResendCooldown] = React.useState(0);
   const [contactVerified, setContactVerified] = React.useState(false);
+  const [verificationToken, setVerificationToken] = React.useState<string | null>(null);
   const [savedAddresses, setSavedAddresses] = React.useState<CustomerAddressDTO[]>([]);
   const [selectedAddressId, setSelectedAddressId] = React.useState<string | null>(null);
 
@@ -98,7 +100,23 @@ export function CheckoutView() {
     }
   }, [allowOnlinePayment, allowCod]);
 
+  React.useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setTimeout(() => setResendCooldown((prev) => Math.max(0, prev - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [resendCooldown]);
+
   const isEmailOtp = otpVerificationChannel === 'EMAIL';
+
+  const resetOtpState = () => {
+    setContactVerified(false);
+    setVerificationToken(null);
+    setOtpSent(false);
+    setOtpCode('');
+    setOtpMessage(null);
+    setOtpError(null);
+    setResendCooldown(0);
+  };
 
   const handleSendOtp = async () => {
     setOtpError(null);
@@ -129,6 +147,7 @@ export function CheckoutView() {
         throw new Error(json.message || 'Could not send OTP.');
       }
       setOtpSent(true);
+      setResendCooldown(60);
       setOtpMessage(
         json.devOtp
           ? `OTP sent! (Dev code: ${json.devOtp})`
@@ -161,16 +180,22 @@ export function CheckoutView() {
         throw new Error(json.message || 'OTP verification failed.');
       }
       setContactVerified(true);
+      setVerificationToken(json.data?.verificationToken || null);
+      setResendCooldown(0);
       setOtpMessage(isEmailOtp ? 'Email address verified.' : 'Mobile number verified.');
+      const addresses = Array.isArray(json.data?.addresses)
+        ? (json.data.addresses as CustomerAddressDTO[])
+        : [];
+      const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0] || null;
       if (json.data?.customer) {
         if (!customerName && json.data.customer.name) setCustomerName(json.data.customer.name);
-        if (!customerPhone && json.data.customer.phone) setCustomerPhone(json.data.customer.phone);
+        const resolvedPhone = json.data.customer.phone || defaultAddr?.phone || '';
+        if (!customerPhone && resolvedPhone) setCustomerPhone(resolvedPhone);
         if (!customerEmail && json.data.customer.email) setCustomerEmail(json.data.customer.email);
       }
-      if (Array.isArray(json.data?.addresses) && json.data.addresses.length > 0) {
-        setSavedAddresses(json.data.addresses);
-        const def = json.data.addresses[0] as CustomerAddressDTO;
-        applySavedAddress(def);
+      if (addresses.length > 0 && defaultAddr) {
+        setSavedAddresses(addresses);
+        applySavedAddress(defaultAddr);
       }
     } catch (err) {
       setOtpError(err instanceof Error ? err.message : 'Invalid OTP.');
@@ -215,6 +240,14 @@ export function CheckoutView() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setCheckoutError(null);
+
+    if (isEmailOtp && (!contactVerified || !verificationToken)) {
+      const msg = 'Please verify your email address with the 6-digit verification code before placing your order.';
+      setOtpError(msg);
+      setCheckoutError(msg);
+      return;
+    }
+
     setSubmitting(true);
 
     try {
@@ -235,6 +268,7 @@ export function CheckoutView() {
           customerNotes: customerNotes || undefined,
           addressId: selectedAddressId,
           idempotencyKey: idempotencyKeyRef.current,
+          verificationToken: verificationToken || undefined,
         }),
       });
 
@@ -473,8 +507,7 @@ export function CheckoutView() {
                         value={customerEmail}
                         onChange={(e) => {
                           setCustomerEmail(e.target.value);
-                          setContactVerified(false);
-                          setOtpSent(false);
+                          resetOtpState();
                         }}
                         placeholder="aarohi@example.com"
                         className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
@@ -489,8 +522,7 @@ export function CheckoutView() {
                         value={customerPhone}
                         onChange={(e) => {
                           setCustomerPhone(e.target.value);
-                          setContactVerified(false);
-                          setOtpSent(false);
+                          resetOtpState();
                         }}
                         placeholder="9876543210"
                         className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
@@ -501,11 +533,17 @@ export function CheckoutView() {
                 {!contactVerified && (
                   <button
                     type="button"
-                    disabled={otpBusy}
+                    disabled={otpBusy || resendCooldown > 0}
                     onClick={handleSendOtp}
                     className="px-4 py-2.5 border border-[#3D271D]/25 bg-[#F3ECE2] text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3D271D] hover:bg-[#3D271D] hover:text-[#FAF7F2] rounded-xs transition-colors cursor-pointer disabled:opacity-50"
                   >
-                    {otpSent ? 'Resend OTP' : 'Verify & Load Saved Addresses'}
+                    {resendCooldown > 0
+                      ? `Resend in ${resendCooldown}s`
+                      : otpSent
+                        ? 'Resend OTP'
+                        : isEmailOtp
+                          ? 'Verify Email'
+                          : 'Verify Mobile'}
                   </button>
                 )}
               </div>

@@ -22,6 +22,7 @@ import { StorefrontApiError } from './errors';
 interface ClientOptions {
   timeoutMs?: number;
   sessionToken?: string;
+  forwardedFor?: string;
   cache?: RequestCache;
   revalidate?: number | false;
   tags?: string[];
@@ -46,6 +47,7 @@ export class StorefrontBackendClient {
     const {
       timeoutMs = 10000,
       sessionToken,
+      forwardedFor,
       cache = 'default',
       revalidate,
       tags,
@@ -60,6 +62,10 @@ export class StorefrontBackendClient {
 
     if (sessionToken) {
       headers['x-session-token'] = sessionToken;
+    }
+
+    if (forwardedFor) {
+      headers['x-forwarded-for'] = forwardedFor;
     }
 
     if (idempotencyKey) {
@@ -320,7 +326,7 @@ export class StorefrontBackendClient {
       '/api/v1/storefront/auth/otp/send',
       'POST',
       payload,
-      { cache: 'no-store', ...options }
+      { cache: 'no-store', timeoutMs: 20000, ...options }
     );
     return res as unknown as OtpSendResponseDTO;
   }
