@@ -33,11 +33,13 @@ describe('HeroSection component', () => {
     expect(screen.getByText(/FULL INCI/i)).toBeInTheDocument();
   });
 
-  it('renders the simple hero collection image', () => {
+  it('renders the simple hero collection image and rotating editorial seal', () => {
     render(<HeroSection />);
     expect(
       screen.getByAltText(/SAN ELYSIA four-serum collection/i)
     ).toBeInTheDocument();
+    expect(screen.getByText(/REAL INGREDIENTS/i)).toBeInTheDocument();
+    expect(screen.getByText(/REAL RESULTS/i)).toBeInTheDocument();
   });
 
   // Skipped while HeroInteractiveStage is temporarily commented out

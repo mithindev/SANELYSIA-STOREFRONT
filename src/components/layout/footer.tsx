@@ -9,7 +9,7 @@ export interface FooterProps {
 }
 
 export function Footer({
-  supportEmail = 'care@sanelysia.com',
+  supportEmail = 'contactus@sanelysia.com',
   storeName = 'SAN ELYSIA',
 }: FooterProps = {}) {
   return (

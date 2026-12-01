@@ -74,8 +74,8 @@ export default function PoliciesPage() {
             <h3 className="font-serif text-lg text-[#3D271D] pt-2">How to Initiate</h3>
             <p>
               Simply email our care concierge at{' '}
-              <a href="mailto:care@sanelysia.com" className="text-[#3D271D] underline">
-                care@sanelysia.com
+              <a href="mailto:contactus@sanelysia.com" className="text-[#3D271D] underline">
+                contactus@sanelysia.com
               </a>{' '}
               with your order number and brief note. Unopened items receive a 100% refund to the original
               payment method.

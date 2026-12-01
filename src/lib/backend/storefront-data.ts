@@ -14,7 +14,7 @@ const DEFAULT_STORE_INFO: StorefrontInfoDTO = {
   storeName: 'SAN ELYSIA',
   tagline: 'Thoughtful Skincare for Everyday Glow',
   phone: '+91 98765 43210',
-  email: 'care@sanelysia.com',
+  email: 'contactus@sanelysia.com',
   bannerAnnouncement: 'Free shipping across India on orders over ₹2,500',
   heroHeadline: 'Feel balanced. Glow naturally.',
   heroDescription:

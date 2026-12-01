@@ -33,10 +33,10 @@ export function FaqSection() {
             We’re always here to help guide your routine. Say hello anytime at
             <br />
             <a
-              href="mailto:care@sanelysia.com"
+              href="mailto:contactus@sanelysia.com"
               className="text-[#3D271D] font-medium underline underline-offset-4 hover:text-[#5A3825] transition-colors"
             >
-              care@sanelysia.com
+              contactus@sanelysia.com
             </a>
           </p>
         </Reveal>

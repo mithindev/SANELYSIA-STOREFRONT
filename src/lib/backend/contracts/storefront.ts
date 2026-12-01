@@ -61,6 +61,7 @@ export interface StorefrontInfoDTO {
   deliveryEnabled: boolean;
   freeShippingThresholdPaise: number;
   standardDeliveryFeePaise: number;
+  otpVerificationChannel?: 'PHONE' | 'EMAIL';
 }
 
 export interface ProductImageDTO {
@@ -402,6 +403,7 @@ export interface CustomerAddressDTO {
 
 export interface OtpSendResponseDTO {
   success: boolean;
+  channel?: 'PHONE' | 'EMAIL';
   message: string;
   provider?: string;
   devOtp?: string;
@@ -409,11 +411,19 @@ export interface OtpSendResponseDTO {
 
 export interface OtpVerifyResponseDTO {
   verified: boolean;
+  channel?: 'PHONE' | 'EMAIL';
+  isNewCustomer?: boolean;
   customer: {
-    id: string;
+    id: string | null;
     name: string;
     phone: string;
     email: string;
   };
   addresses: CustomerAddressDTO[];
+}
+
+export interface OrderTrackOtpResponseDTO {
+  channel: 'PHONE' | 'EMAIL';
+  customer: OtpVerifyResponseDTO['customer'];
+  orders: OrderTrackingDTO[];
 }

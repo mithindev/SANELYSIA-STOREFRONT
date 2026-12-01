@@ -32,6 +32,6 @@ export const faqs: FaqItem[] = [
   {
     question: 'What is your shipping policy and return guarantee across India?',
     answer:
-      'We provide complimentary insured express shipping across India on orders above ₹2,500 (metro orders typically arrive in 2–4 business days; non-metro in 4–6 business days). Unopened items may be returned or exchanged within 30 days of delivery by contacting care@sanelysia.com.',
+      'We provide complimentary insured express shipping across India on orders above ₹2,500 (metro orders typically arrive in 2–4 business days; non-metro in 4–6 business days). Unopened items may be returned or exchanged within 30 days of delivery by contacting contactus@sanelysia.com.',
   },
 ];

@@ -11,6 +11,7 @@ import {
   CheckoutInitiateResponseDTO,
   CheckoutConfirmRequestDTO,
   CheckoutConfirmResponseDTO,
+  OrderTrackOtpResponseDTO,
   OrderTrackingDTO,
   OtpSendResponseDTO,
   OtpVerifyResponseDTO,
@@ -304,32 +305,55 @@ export class StorefrontBackendClient {
   }
 
   /**
-   * Sends a 6-digit phone OTP for shopper verification.
+   * Sends a 6-digit OTP for shopper verification (phone or email per tenant config).
    */
-  async sendOtp(phone: string, options: ClientOptions = {}): Promise<OtpSendResponseDTO> {
+  async sendOtp(
+    payload: {
+      channel?: 'PHONE' | 'EMAIL';
+      phone?: string;
+      email?: string;
+      purpose?: 'CHECKOUT' | 'ACCOUNT' | 'ORDER_TRACKING';
+    },
+    options: ClientOptions = {}
+  ): Promise<OtpSendResponseDTO> {
     const res = await this.request<never>(
       '/api/v1/storefront/auth/otp/send',
       'POST',
-      { phone },
+      payload,
       { cache: 'no-store', ...options }
     );
     return res as unknown as OtpSendResponseDTO;
   }
 
   /**
-   * Verifies a 6-digit phone OTP, links cart, and returns customer profile + saved addresses.
+   * Verifies a 6-digit OTP, links cart, and returns customer profile + saved addresses.
    */
   async verifyOtp(
     sessionToken: string,
-    phone: string,
-    otp: string,
+    payload: { channel?: 'PHONE' | 'EMAIL'; phone?: string; email?: string; otp: string },
     options: ClientOptions = {}
   ): Promise<OtpVerifyResponseDTO> {
     const res = await this.request<OtpVerifyResponseDTO>(
       '/api/v1/storefront/auth/otp/verify',
       'POST',
-      { phone, otp },
+      payload,
       { cache: 'no-store', sessionToken, ...options }
+    );
+    return res.data;
+  }
+
+  /**
+   * Verifies OTP and returns the customer's orders for order tracking.
+   */
+  async trackOrdersWithOtp(
+    payload: { channel?: 'PHONE' | 'EMAIL'; phone?: string; email?: string; otp: string },
+    options: ClientOptions = {}
+  ): Promise<OrderTrackOtpResponseDTO> {
+    const res = await this.request<OrderTrackOtpResponseDTO>(
+      '/api/v1/storefront/orders/track/otp',
+      'POST',
+      payload,
+      { cache: 'no-store', ...options }
     );
     return res.data;
   }

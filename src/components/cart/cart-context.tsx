@@ -40,6 +40,7 @@ interface CartContextValue {
   coupon: CartDTO['coupon'];
   allowCod: boolean;
   allowOnlinePayment: boolean;
+  otpVerificationChannel: 'PHONE' | 'EMAIL';
   addItem: (
     product: ProductPresentationModel,
     variantTitleOrId?: string,
@@ -327,6 +328,7 @@ export function CartProvider({
         coupon: cart?.coupon ?? null,
         allowCod: storeInfo?.allowCod ?? true,
         allowOnlinePayment: storeInfo?.allowOnlinePayment ?? true,
+        otpVerificationChannel: storeInfo?.otpVerificationChannel ?? 'PHONE',
         addItem,
         removeItem,
         updateQuantity,
@@ -363,6 +365,7 @@ const defaultCartValue: CartContextValue = {
   coupon: null,
   allowCod: true,
   allowOnlinePayment: true,
+  otpVerificationChannel: 'PHONE',
   addItem: async () => false,
   removeItem: async () => {},
   updateQuantity: async () => {},

@@ -10,6 +10,7 @@ import {
   StaggerItem,
   MarkerHighlight,
 } from '@/components/motion';
+import { RotatingSeal } from './rotating-seal';
 // Temporarily commented out while using simple hero image
 // import { HeroInteractiveStage } from './hero-interactive-stage';
 
@@ -141,6 +142,7 @@ export function HeroSection() {
         <Reveal immediate delay={0.08} y={14}>
           {/* <HeroInteractiveStage /> */}
           <div className="relative mx-auto aspect-[3/2] w-full max-w-[720px]">
+            <RotatingSeal className="absolute -top-2 left-0 z-10 h-[76px] w-[76px] sm:left-2 sm:top-0 sm:h-[100px] sm:w-[100px] lg:h-[112px] lg:w-[112px]" />
             <Image
               src="/images/hero/master-collection.png"
               alt="SAN ELYSIA four-serum collection — Balancing Serum, LumiVitaC, Sepiwhite Serum, and Clear Tone"

@@ -96,7 +96,7 @@ export default async function RootLayout({
             </main>
             <Footer
               storeName={storeInfo.storeName}
-              supportEmail={storeInfo.email || 'care@sanelysia.com'}
+              supportEmail={storeInfo.email || 'contactus@sanelysia.com'}
             />
             <CartDrawer />
           </CartProvider>

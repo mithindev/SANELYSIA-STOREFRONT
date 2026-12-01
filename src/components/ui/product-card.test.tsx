@@ -80,7 +80,7 @@ describe('ProductCard component', () => {
     );
   });
 
-  it('renders product title, subtitle, color theme, and formatted price', () => {
+  it('renders product title, subtitle, editorial badge, and formatted price without color swatch pill', () => {
     render(
       <CartProvider>
         <ProductCard product={sampleProduct} index={0} />
@@ -89,7 +89,8 @@ describe('ProductCard component', () => {
 
     expect(screen.getByText(sampleProduct.title)).toBeInTheDocument();
     expect(screen.getByText(sampleProduct.subtitle)).toBeInTheDocument();
-    expect(screen.getByText(sampleProduct.colorTheme.name)).toBeInTheDocument();
+    expect(screen.getByText(sampleProduct.badge!)).toBeInTheDocument();
+    expect(screen.queryByText(sampleProduct.colorTheme.name)).not.toBeInTheDocument();
     expect(screen.getAllByText(sampleProduct.formattedPrice).length).toBeGreaterThanOrEqual(1);
   });
 

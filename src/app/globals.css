@@ -181,3 +181,17 @@ body {
 .animate-gentle-float {
   animation: gentle-float 2.8s ease-in-out infinite;
 }
+
+/* Continuous slow rotation for hero editorial seal */
+@keyframes slow-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-slow-spin {
+  animation: slow-spin 22s linear infinite;
+}

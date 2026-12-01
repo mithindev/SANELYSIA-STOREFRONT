@@ -36,10 +36,10 @@ export function PhilosophySection() {
               className="absolute -left-4 -top-4 h-full w-full border border-[#3D271D]/20 rounded-xs"
             />
           </ParallaxFrame>
-          <ImageReveal className="relative aspect-[4/3] w-full rounded-sm overflow-hidden bg-[#FAF7F2] border border-[#E7DDD2] shadow-md">
+          <ImageReveal className="relative aspect-[3/2] w-full rounded-sm overflow-hidden bg-[#FAF7F2] border border-[#E7DDD2] shadow-md">
             <Image
-              src="/images/products/night-cream.jpg"
-              alt="SAN ELYSIA Intensive Brightening and Skin Renewal Night Cream on travertine stone"
+              src="/images/brand/philosophy-ritual.jpg"
+              alt="Woman applying SAN ELYSIA LumiVita C Advanced Brightening Serum alongside the 30 ml bottle and fresh citrus"
               fill
               sizes="(max-width: 1024px) 90vw, 500px"
               className="object-cover"

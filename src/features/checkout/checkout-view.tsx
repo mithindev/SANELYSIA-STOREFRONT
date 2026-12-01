@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Check,
   Lock,
+  Mail,
   MapPin,
   Phone,
   ShieldCheck,
@@ -51,6 +52,7 @@ export function CheckoutView() {
     coupon,
     allowCod,
     allowOnlinePayment,
+    otpVerificationChannel,
     refreshCart,
   } = useCart();
 
@@ -73,7 +75,7 @@ export function CheckoutView() {
   const [otpMessage, setOtpMessage] = React.useState<string | null>(null);
   const [otpError, setOtpError] = React.useState<string | null>(null);
   const [otpBusy, setOtpBusy] = React.useState(false);
-  const [phoneVerified, setPhoneVerified] = React.useState(false);
+  const [contactVerified, setContactVerified] = React.useState(false);
   const [savedAddresses, setSavedAddresses] = React.useState<CustomerAddressDTO[]>([]);
   const [selectedAddressId, setSelectedAddressId] = React.useState<string | null>(null);
 
@@ -96,10 +98,18 @@ export function CheckoutView() {
     }
   }, [allowOnlinePayment, allowCod]);
 
+  const isEmailOtp = otpVerificationChannel === 'EMAIL';
+
   const handleSendOtp = async () => {
     setOtpError(null);
     setOtpMessage(null);
-    if (customerPhone.trim().length < 8) {
+    if (isEmailOtp) {
+      const cleanEmail = customerEmail.trim();
+      if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        setOtpError('Enter a valid email address first.');
+        return;
+      }
+    } else if (customerPhone.trim().length < 8) {
       setOtpError('Enter a valid 10-digit mobile number first.');
       return;
     }
@@ -108,7 +118,11 @@ export function CheckoutView() {
       const res = await fetch('/api/storefront/auth/otp/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: customerPhone.trim() }),
+        body: JSON.stringify(
+          isEmailOtp
+            ? { channel: 'EMAIL', email: customerEmail.trim(), purpose: 'CHECKOUT' }
+            : { channel: 'PHONE', phone: customerPhone.trim(), purpose: 'CHECKOUT' }
+        ),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
@@ -118,7 +132,9 @@ export function CheckoutView() {
       setOtpMessage(
         json.devOtp
           ? `OTP sent! (Dev code: ${json.devOtp})`
-          : 'A 6-digit verification code has been sent to your mobile.'
+          : isEmailOtp
+            ? 'A 6-digit verification code has been sent to your email.'
+            : 'A 6-digit verification code has been sent to your mobile.'
       );
     } catch (err) {
       setOtpError(err instanceof Error ? err.message : 'Failed to send OTP.');
@@ -134,16 +150,21 @@ export function CheckoutView() {
       const res = await fetch('/api/storefront/auth/otp/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: customerPhone.trim(), otp: otpCode.trim() }),
+        body: JSON.stringify(
+          isEmailOtp
+            ? { channel: 'EMAIL', email: customerEmail.trim(), otp: otpCode.trim() }
+            : { channel: 'PHONE', phone: customerPhone.trim(), otp: otpCode.trim() }
+        ),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
         throw new Error(json.message || 'OTP verification failed.');
       }
-      setPhoneVerified(true);
-      setOtpMessage('Mobile number verified.');
+      setContactVerified(true);
+      setOtpMessage(isEmailOtp ? 'Email address verified.' : 'Mobile number verified.');
       if (json.data?.customer) {
         if (!customerName && json.data.customer.name) setCustomerName(json.data.customer.name);
+        if (!customerPhone && json.data.customer.phone) setCustomerPhone(json.data.customer.phone);
         if (!customerEmail && json.data.customer.email) setCustomerEmail(json.data.customer.email);
       }
       if (Array.isArray(json.data?.addresses) && json.data.addresses.length > 0) {
@@ -383,7 +404,7 @@ export function CheckoutView() {
           <section className="border border-[#E7DDD2] bg-[#FFFDF9] p-6 sm:p-8 rounded-xs space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7DDD2] pb-4">
               <h2 className="font-serif text-2xl text-[#3D271D]">1. Contact Information</h2>
-              {phoneVerified && (
+              {contactVerified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#EEF5F0] border border-[#C7DEC9] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#2F5239]">
                   <Check size={12} /> Verified
                 </span>
@@ -404,40 +425,80 @@ export function CheckoutView() {
                 />
               </div>
 
-              <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                  Email (for receipt)
-                </label>
-                <input
-                  type="email"
-                  value={customerEmail}
-                  onChange={(e) => setCustomerEmail(e.target.value)}
-                  placeholder="aarohi@example.com"
-                  className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-                />
-              </div>
+              {isEmailOtp ? (
+                <div>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                    Mobile Number (for delivery) *
+                  </label>
+                  <div className="relative">
+                    <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
+                    <input
+                      required
+                      type="tel"
+                      value={customerPhone}
+                      onChange={(e) => setCustomerPhone(e.target.value)}
+                      placeholder="9876543210"
+                      className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                    Email (for receipt)
+                  </label>
+                  <input
+                    type="email"
+                    value={customerEmail}
+                    onChange={(e) => setCustomerEmail(e.target.value)}
+                    placeholder="aarohi@example.com"
+                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                  />
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">
               <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D]">
-                Mobile Number *
+                {isEmailOtp ? 'Email Address *' : 'Mobile Number *'}
               </label>
               <div className="flex flex-wrap gap-2">
                 <div className="relative flex-1 min-w-[200px]">
-                  <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
-                  <input
-                    required
-                    type="tel"
-                    value={customerPhone}
-                    onChange={(e) => {
-                      setCustomerPhone(e.target.value);
-                      setPhoneVerified(false);
-                    }}
-                    placeholder="9876543210"
-                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-                  />
+                  {isEmailOtp ? (
+                    <>
+                      <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
+                      <input
+                        required
+                        type="email"
+                        value={customerEmail}
+                        onChange={(e) => {
+                          setCustomerEmail(e.target.value);
+                          setContactVerified(false);
+                          setOtpSent(false);
+                        }}
+                        placeholder="aarohi@example.com"
+                        className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
+                      <input
+                        required
+                        type="tel"
+                        value={customerPhone}
+                        onChange={(e) => {
+                          setCustomerPhone(e.target.value);
+                          setContactVerified(false);
+                          setOtpSent(false);
+                        }}
+                        placeholder="9876543210"
+                        className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                      />
+                    </>
+                  )}
                 </div>
-                {!phoneVerified && (
+                {!contactVerified && (
                   <button
                     type="button"
                     disabled={otpBusy}
@@ -449,7 +510,7 @@ export function CheckoutView() {
                 )}
               </div>
 
-              {otpSent && !phoneVerified && (
+              {otpSent && !contactVerified && (
                 <div className="flex flex-wrap items-center gap-2 pt-2">
                   <input
                     type="text"

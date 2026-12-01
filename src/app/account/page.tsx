@@ -2,12 +2,17 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { Check, MapPin, Phone, Plus, PackageSearch, AlertCircle } from 'lucide-react';
+import { Check, Mail, MapPin, Phone, Plus, PackageSearch, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useCart } from '@/components/cart/cart-context';
 import { CustomerAddressDTO } from '@/lib/backend/contracts/storefront';
 
 export default function AccountPage() {
+  const { otpVerificationChannel } = useCart();
+  const isEmailOtp = otpVerificationChannel === 'EMAIL';
+
   const [phone, setPhone] = React.useState('');
+  const [email, setEmail] = React.useState('');
   const [otpSent, setOtpSent] = React.useState(false);
   const [otp, setOtp] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -41,7 +46,11 @@ export default function AccountPage() {
       const res = await fetch('/api/storefront/auth/otp/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: phone.trim() }),
+        body: JSON.stringify(
+          isEmailOtp
+            ? { channel: 'EMAIL', email: email.trim(), purpose: 'ACCOUNT' }
+            : { channel: 'PHONE', phone: phone.trim(), purpose: 'ACCOUNT' }
+        ),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
@@ -51,7 +60,9 @@ export default function AccountPage() {
       setMessage(
         json.devOtp
           ? `OTP sent! (Dev code: ${json.devOtp})`
-          : 'A 6-digit code has been sent to your mobile number.'
+          : isEmailOtp
+            ? 'A 6-digit code has been sent to your email address.'
+            : 'A 6-digit code has been sent to your mobile number.'
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send OTP.');
@@ -68,7 +79,11 @@ export default function AccountPage() {
       const res = await fetch('/api/storefront/auth/otp/verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: phone.trim(), otp: otp.trim() }),
+        body: JSON.stringify(
+          isEmailOtp
+            ? { channel: 'EMAIL', email: email.trim(), otp: otp.trim() }
+            : { channel: 'PHONE', phone: phone.trim(), otp: otp.trim() }
+        ),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
@@ -153,26 +168,51 @@ export default function AccountPage() {
 
       {!customer ? (
         <div className="mt-10 max-w-md border border-[#E7DDD2] bg-[#FFFDF9] p-7 sm:p-8 rounded-xs space-y-5">
-          <h2 className="font-serif text-2xl text-[#3D271D]">Sign in with mobile OTP</h2>
+          <h2 className="font-serif text-2xl text-[#3D271D]">
+            {isEmailOtp ? 'Sign in with email OTP' : 'Sign in with mobile OTP'}
+          </h2>
           <p className="text-xs text-[#685346] leading-relaxed">
-            Verify your mobile number to view your saved delivery addresses and sync your ritual bag
-            across checkout.
+            {isEmailOtp
+              ? 'Verify your email address to view your saved delivery addresses and sync your ritual bag across checkout.'
+              : 'Verify your mobile number to view your saved delivery addresses and sync your ritual bag across checkout.'}
           </p>
 
           <form onSubmit={handleSendOtp} className="space-y-3">
             <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D]">
-              Mobile Number
+              {isEmailOtp ? 'Email Address' : 'Mobile Number'}
             </label>
             <div className="relative">
-              <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
-              <input
-                required
-                type="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="9876543210"
-                className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm rounded-xs outline-none"
-              />
+              {isEmailOtp ? (
+                <>
+                  <Mail size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
+                  <input
+                    required
+                    type="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      setOtpSent(false);
+                    }}
+                    placeholder="aarohi@example.com"
+                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm rounded-xs outline-none"
+                  />
+                </>
+              ) : (
+                <>
+                  <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
+                  <input
+                    required
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => {
+                      setPhone(e.target.value);
+                      setOtpSent(false);
+                    }}
+                    placeholder="9876543210"
+                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm rounded-xs outline-none"
+                  />
+                </>
+              )}
             </div>
             <Button type="submit" variant="secondary" size="sm" disabled={busy}>
               {otpSent ? 'Resend 6-digit OTP' : 'Send 6-digit OTP'}
