@@ -47,7 +47,7 @@ export function PhilosophySection() {
           </ImageReveal>
           <Reveal delay={0.22} y={10} className="absolute -bottom-5 -right-3">
             <span className="block border border-[#3D271D]/20 bg-[#FAF7F2] px-5 py-3 text-[9px] font-sans font-medium uppercase tracking-[0.17em] text-[#3D271D] shadow-sm select-none">
-              Nature is our starting point.
+              Change · Patience · Growth · Confidence
             </span>
           </Reveal>
         </div>
@@ -56,20 +56,21 @@ export function PhilosophySection() {
         <div>
           <Reveal>
             <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.24em] text-[#685346]">
-              Thoughtfully chosen. Simply beautiful.
+              About San Elysia · Skincare, With Intention
             </p>
             <h2 className="mt-5 font-serif text-4xl lg:text-5xl font-medium tracking-[-0.045em] leading-[1.15] text-[#3D271D]">
-              Nothing extra.
+              Where skin transforms,
               <br />
-              Just{' '}
+              confidence{' '}
               <MarkerHighlight className="italic font-normal text-[#3D271D]">
-                goodness.
+                follows.
               </MarkerHighlight>
             </h2>
             <p className="mt-6 max-w-[510px] text-sm leading-7 text-[#685346]">
-              We believe taking care of your skin shouldn’t mean doing more. SAN ELYSIA pairs proven
-              active ingredients with simple routines — no 10-step clutter, just what your skin
-              actually needs.
+              Inspired by the graceful transformation of a butterfly, SAN ELYSIA pairs focused
+              actives—from our 12% Niacinamide Serum to Sepiwhite™ and Night Cream—with patience,
+              consistency, and care. Founded by Saniya Praise and Thanisha Venkatesh to help you
+              reveal the confidence that has been there all along.
             </p>
           </Reveal>
 
@@ -77,27 +78,34 @@ export function PhilosophySection() {
             <StaggerItem>
               <Sprout size={23} strokeWidth={1.3} className="text-[#3D271D]" />
               <p className="mt-3 text-[9px] font-medium uppercase tracking-[0.14em] text-[#3D271D]">
-                Nature-led care
+                Patience &amp; growth
               </p>
             </StaggerItem>
             <StaggerItem className="border-x border-[#3D271D]/20 pl-5">
               <Droplets size={23} strokeWidth={1.3} className="text-[#3D271D]" />
               <p className="mt-3 text-[9px] font-medium uppercase tracking-[0.14em] text-[#3D271D]">
-                Purposeful formulas
+                Active-led care
               </p>
             </StaggerItem>
             <StaggerItem className="pl-5">
               <Heart size={23} strokeWidth={1.3} className="text-[#3D271D]" />
               <p className="mt-3 text-[9px] font-medium uppercase tracking-[0.14em] text-[#3D271D]">
-                Everyday wellbeing
+                Built on confidence
               </p>
             </StaggerItem>
           </StaggerGroup>
 
-          <Reveal delay={0.15}>
+          <Reveal delay={0.15} className="mt-6 flex flex-wrap items-center gap-6">
+            <Link
+              href="/about"
+              className="group inline-flex min-h-11 items-center gap-2 border-b border-[#3D271D] py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3D271D] transition-colors hover:text-[#5A3825]"
+            >
+              <span>Read our story</span>
+              <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
             <Link
               href="/ingredients"
-              className="group inline-flex min-h-11 items-center gap-2 border-b border-[#3D271D]/30 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3D271D] transition-colors hover:border-[#3D271D] mt-6"
+              className="group inline-flex min-h-11 items-center gap-2 border-b border-[#3D271D]/30 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#685346] transition-colors hover:border-[#3D271D] hover:text-[#3D271D]"
             >
               <span>Discover what goes in</span>
               <ArrowUpRight size={15} className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

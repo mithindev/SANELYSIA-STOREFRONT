@@ -12,7 +12,6 @@ import {
   Phone,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   AlertCircle,
 } from 'lucide-react';
 import { useCart } from '@/components/cart/cart-context';
@@ -297,6 +296,7 @@ export function CheckoutView() {
           amount: order.totalPaise,
           currency: order.currency || 'INR',
           name: 'SAN ELYSIA',
+          image: `${window.location.origin}/images/brand/san-elysia-symbol-gold.png`,
           description: `Order ${order.orderNumber}`,
           order_id: order.razorpayOrderId,
           prefill: {
@@ -819,7 +819,7 @@ export function CheckoutView() {
           </Button>
 
           <p className="flex items-center justify-center gap-1.5 text-[10px] uppercase tracking-[0.12em] text-[#8E7B6F]">
-            <Sparkles size={12} className="text-[#C3A27B]" />
+            <ShieldCheck size={12} className="text-[#C3A27B]" />
             <span>10-minute stock reservation · 30-day guarantee</span>
           </p>
         </aside>

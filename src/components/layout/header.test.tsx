@@ -3,10 +3,22 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { Header } from './header';
 
 describe('Header component', () => {
-  it('renders the SAN ELYSIA brand logo and title', () => {
+  it('renders the SAN ELYSIA brand logo and animated butterfly mark', async () => {
     render(<Header />);
-    expect(screen.getByText('SAN ELYSIA')).toBeInTheDocument();
-    expect(screen.getByText('THOUGHTFUL SKINCARE')).toBeInTheDocument();
+    const homeLink = screen.getByRole('link', { name: 'SAN ELYSIA — Home' });
+    expect(homeLink).toBeInTheDocument();
+
+    const logo = screen.getByAltText('SAN ELYSIA') as HTMLImageElement;
+    expect(logo).toBeInTheDocument();
+    expect(logo.getAttribute('src')).toContain('logo.png');
+
+    const butterfly = screen.getByTestId('brand-butterfly');
+    expect(butterfly).toBeInTheDocument();
+    await waitFor(() => {
+      const flightLayer = butterfly.firstElementChild as HTMLElement | null;
+      expect(flightLayer).not.toBeNull();
+      expect(flightLayer?.style.opacity).toBe('1');
+    });
   });
 
   it('renders all primary desktop navigation links', () => {
@@ -14,6 +26,7 @@ describe('Header component', () => {
     expect(screen.getByRole('link', { name: 'SHOP' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'THE FORMULA' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'SKIN JOURNAL' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'OUR STORY' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'OUR PHILOSOPHY' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'FIND YOUR RITUAL' })).toBeInTheDocument();
   });

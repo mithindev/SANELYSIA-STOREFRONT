@@ -15,7 +15,7 @@ export function AnnouncementBar({
   return (
     <aside
       aria-label="Announcement"
-      className="bg-[#3D271D] text-[#FAF7F2] py-2 px-4 border-b border-[#2B1B14] relative z-40"
+      className="bg-[#3D271D] text-[#FAF7F2] py-2 px-4 border-b border-[#2B1B14] relative z-30"
     >
       <div className="mx-auto w-full max-w-[1320px] px-6 md:px-10 lg:px-16 flex items-center justify-center text-center text-[10px] tracking-[0.12em] uppercase font-sans font-medium">
         <span className="opacity-95">{message}</span>

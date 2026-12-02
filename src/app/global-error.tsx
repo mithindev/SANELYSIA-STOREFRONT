@@ -12,7 +12,12 @@ export default function GlobalError({
     <html lang="en">
       <body className="bg-[#FAF7F2] text-[#3D271D] min-h-screen flex items-center justify-center p-6 font-sans">
         <div className="max-w-md text-center">
-          <h1 className="text-2xl font-serif">SAN ELYSIA</h1>
+          <img
+            src="/images/brand/logo.png"
+            alt="SAN ELYSIA"
+            className="mx-auto mb-4 h-20 w-auto object-contain"
+          />
+          <h1 className="sr-only">SAN ELYSIA</h1>
           <p className="text-sm text-[#685346] mt-3">
             An unexpected error occurred. Please refresh or retry.
           </p>

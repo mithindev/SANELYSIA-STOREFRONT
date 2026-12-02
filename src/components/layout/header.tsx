@@ -60,12 +60,13 @@ export function Header({ bagItemCount }: HeaderProps) {
     { label: 'SHOP', href: '/shop' },
     { label: 'THE FORMULA', href: '/ingredients' },
     { label: 'SKIN JOURNAL', href: '/journal' },
+    { label: 'OUR STORY', href: '/about' },
     { label: 'OUR PHILOSOPHY', href: '/#philosophy' },
   ];
 
   return (
     <header
-      className={`sticky top-0 z-30 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DDD2] transition-shadow duration-300 ${
+      className={`sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7DDD2] transition-shadow duration-300 ${
         scrolled ? 'shadow-sm' : ''
       }`}
     >
@@ -74,53 +75,42 @@ export function Header({ bagItemCount }: HeaderProps) {
           compact ? 'h-14 sm:h-15' : 'h-[86px]'
         }`}
       >
-        {/* Left: Brand Logo & Wordmark */}
-        <div className="flex items-center gap-3">
+        {/* Left: Brand Logo & Animated Butterfly */}
+        <div className="flex items-center">
           <Link
             href="/"
             onMouseEnter={() => setButterflyLift((n) => n + 1)}
-            className="flex items-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A3825]"
+            className="relative flex items-center group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A3825] rounded-xs py-1"
             aria-label="SAN ELYSIA — Home"
           >
             <div
-              className={`relative flex-shrink-0 transition-all duration-300 group-hover:rotate-[5deg] group-hover:scale-105 ${
-                compact ? 'w-8 h-8 sm:w-9 sm:h-9' : 'w-11 h-11 sm:w-12 sm:h-12'
+              className={`relative flex-shrink-0 transition-all duration-300 group-hover:scale-[1.03] ${
+                compact
+                  ? 'h-[44px] w-[64px] sm:h-[48px] sm:w-[70px]'
+                  : 'h-[64px] w-[94px] sm:h-[72px] sm:w-[105px]'
               }`}
             >
               <Image
-                src="/images/brand/san-elysia-symbol-chocolate.svg"
-                alt="SAN ELYSIA Emblem"
+                src="/images/brand/logo.png"
+                alt="SAN ELYSIA"
                 fill
                 priority
-                className="object-contain"
+                sizes="(max-width: 640px) 94px, 105px"
+                className="object-contain object-left"
               />
             </div>
-            <div className="flex flex-col">
-              <span
-                className={`relative inline-block font-serif tracking-[0.14em] text-[#3D271D] leading-none uppercase font-normal group-hover:text-[#5A3825] transition-all duration-300 ${
-                  compact ? 'text-lg sm:text-xl' : 'text-xl sm:text-2xl'
-                }`}
-              >
-                SAN ELYSIA
-                <BrandButterfly visible={!compact} liftSignal={butterflyLift} />
-              </span>
-              <span
-                className={`font-sans tracking-[0.26em] text-[#685346] uppercase font-medium transition-all duration-300 ${
-                  compact
-                    ? 'text-[7.5px] sm:text-[8px] mt-0.5'
-                    : 'text-[8.5px] sm:text-[9.5px] mt-1'
-                }`}
-              >
-                THOUGHTFUL SKINCARE
-              </span>
-            </div>
+            <BrandButterfly
+              visible={!compact}
+              liftSignal={butterflyLift}
+              className="top-3.5 -right-5 sm:top-4 sm:-right-6"
+            />
           </Link>
         </div>
 
         {/* Center: Desktop Navigation Links */}
         <nav
           aria-label="Main Navigation"
-          className="hidden md:flex items-center gap-7"
+          className="hidden md:flex items-center gap-4 lg:gap-7"
         >
           {navLinks.map((link) => (
             <Link

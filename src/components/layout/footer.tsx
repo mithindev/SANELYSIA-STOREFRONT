@@ -1,5 +1,6 @@
 import * as React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowUpRight, Leaf } from 'lucide-react';
 import { Container } from '@/components/ui/container';
 
@@ -17,8 +18,18 @@ export function Footer({
       <Container className="grid gap-10 py-16 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
         {/* Col 1: Brand & Philosophy */}
         <div>
-          <Link href="/" className="font-serif text-3xl tracking-[-0.06em] text-[#3D271D] uppercase font-normal">
-            {storeName}<span className="text-[#8E7B6F]">.</span>
+          <Link
+            href="/"
+            aria-label={`${storeName} — Home`}
+            className="inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5A3825] rounded-xs"
+          >
+            <Image
+              src="/images/brand/logo.png"
+              alt={storeName}
+              width={921}
+              height={630}
+              className="h-20 w-auto object-contain object-left"
+            />
           </Link>
           <p className="mt-4 max-w-[280px] text-sm leading-7 text-[#685346]">
             Simple, targeted skincare.
@@ -58,6 +69,9 @@ export function Footer({
             A little more
           </h3>
           <div className="mt-5 flex flex-col items-start gap-3 text-sm text-[#685346]">
+            <Link href="/about" className="hover:text-[#3D271D] transition-colors">
+              About &amp; our story
+            </Link>
             <Link href="/ingredients" className="hover:text-[#3D271D] transition-colors">
               Our ingredient library
             </Link>
