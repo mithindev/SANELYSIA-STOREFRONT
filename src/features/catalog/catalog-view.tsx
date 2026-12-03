@@ -176,7 +176,7 @@ export function CatalogView({
             type="text"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="Search serum, active or SKU…"
+            placeholder="Search serum, active or concern…"
             aria-label="Search products"
             className="min-w-0 bg-transparent p-3 text-xs text-[#3D271D] placeholder:text-[#8E7B6F] outline-none w-64"
           />

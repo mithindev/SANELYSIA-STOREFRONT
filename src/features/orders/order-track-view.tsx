@@ -340,8 +340,8 @@ export function OrderTrackView({ initialOrderNumber = '' }: { initialOrderNumber
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="font-serif text-lg text-[#3D271D]">{item.name}</p>
-                      <p className="text-[11px] text-[#8E7B6F] font-mono">
-                        SKU: {item.sku} · Qty {item.quantity}
+                      <p className="text-[11px] text-[#8E7B6F] font-sans">
+                        Qty {item.quantity}
                       </p>
                     </div>
                     <p className="text-sm font-semibold text-[#3D271D]">

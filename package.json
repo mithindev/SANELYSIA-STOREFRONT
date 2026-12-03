@@ -5,9 +5,9 @@
   "description": "SAN ELYSIA — Production-Grade Headless E-Commerce Storefront",
   "type": "module",
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3069",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 3069",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

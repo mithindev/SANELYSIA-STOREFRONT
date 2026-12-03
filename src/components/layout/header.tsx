@@ -61,7 +61,6 @@ export function Header({ bagItemCount }: HeaderProps) {
     { label: 'THE FORMULA', href: '/ingredients' },
     { label: 'SKIN JOURNAL', href: '/journal' },
     { label: 'OUR STORY', href: '/about' },
-    { label: 'OUR PHILOSOPHY', href: '/#philosophy' },
   ];
 
   return (

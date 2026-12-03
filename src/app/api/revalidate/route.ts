@@ -9,6 +9,13 @@ export async function POST(request: NextRequest) {
   const signature = request.headers.get('x-revalidate-signature');
   const secret = getServerRevalidateSecret();
 
+  if (!secret && process.env.NODE_ENV === 'production') {
+    return NextResponse.json(
+      { success: false, error: 'REVALIDATE_SECRET_NOT_CONFIGURED' },
+      { status: 500 }
+    );
+  }
+
   const verification = verifyRevalidateSignature({
     rawBody,
     timestamp,

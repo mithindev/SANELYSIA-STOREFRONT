@@ -27,7 +27,6 @@ describe('Header component', () => {
     expect(screen.getByRole('link', { name: 'THE FORMULA' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'SKIN JOURNAL' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'OUR STORY' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'OUR PHILOSOPHY' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'FIND YOUR RITUAL' })).toBeInTheDocument();
   });
 

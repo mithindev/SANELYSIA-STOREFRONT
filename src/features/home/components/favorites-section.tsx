@@ -45,13 +45,24 @@ export async function FavoritesSection() {
           </div>
         </Reveal>
 
-        <StaggerGroup className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
-          {featured.map((product, index) => (
-            <StaggerItem key={product.id}>
-              <ProductCard product={product} index={index} />
-            </StaggerItem>
-          ))}
-        </StaggerGroup>
+        {featured.length > 0 ? (
+          <StaggerGroup className="grid grid-cols-2 gap-x-5 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+            {featured.map((product, index) => (
+              <StaggerItem key={product.id}>
+                <ProductCard product={product} index={index} />
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
+        ) : (
+          <div className="border border-[#3D271D]/15 bg-[#F3ECE2]/50 px-6 py-12 text-center rounded-xs">
+            <p className="font-serif text-2xl text-[#3D271D]">
+              Formulations are being prepared.
+            </p>
+            <p className="mt-2 text-sm text-[#685346]">
+              Publish products in your storefront catalog to display them here.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
