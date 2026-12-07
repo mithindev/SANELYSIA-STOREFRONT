@@ -160,7 +160,7 @@ export class StorefrontBackendClient {
     const endpoint = `/api/v1/storefront/catalog${qs ? `?${qs}` : ''}`;
 
     return this.request<CatalogProductDTO[]>(endpoint, 'GET', undefined, {
-      revalidate: 60,
+      cache: 'no-store',
       tags: ['storefront-catalog'],
       ...options,
     });
@@ -174,7 +174,7 @@ export class StorefrontBackendClient {
       `/api/v1/storefront/products/${encodeURIComponent(slug)}`,
       'GET',
       undefined,
-      { revalidate: 60, tags: ['storefront-catalog', `product:${slug}`], ...options }
+      { cache: 'no-store', tags: ['storefront-catalog', `product:${slug}`], ...options }
     );
     return res.data;
   }

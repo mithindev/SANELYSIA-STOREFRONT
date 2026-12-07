@@ -33,6 +33,22 @@ if (configuredCdn) {
   }
 }
 
+const configuredApiUrl = process.env.NEXT_PUBLIC_STOREFRONT_API_URL?.trim();
+if (configuredApiUrl) {
+  try {
+    const apiUrl = new URL(configuredApiUrl);
+    if (apiUrl.protocol === 'https:' || !isProd) {
+      remotePatterns.push({
+        protocol: apiUrl.protocol.replace(':', '') as 'https' | 'http',
+        hostname: apiUrl.hostname,
+        ...(apiUrl.port ? { port: apiUrl.port } : {}),
+      });
+    }
+  } catch {
+    // Ignore invalid API URL
+  }
+}
+
 if (!isProd) {
   remotePatterns.push(
     { protocol: 'http', hostname: 'localhost', port: '3009' },

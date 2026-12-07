@@ -35,7 +35,7 @@ function resolveApiUrl(): string {
       );
     }
   }
-  return raw.replace(/\/+$/, '');
+  return raw.replace(/\/+$/, '').replace(/\/api\/v1\/storefront$/i, '');
 }
 
 function resolvePublishableKey(): string {

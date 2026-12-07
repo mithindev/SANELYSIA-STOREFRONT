@@ -80,7 +80,7 @@ function mapCartDtoToLineItems(cart: CartDTO, slugCache: Map<string, string>): C
       variantTitle,
       pricePaise: item.unitPricePaise,
       formattedPrice: formatPaise(item.unitPricePaise),
-      image: item.thumbnailUrl || '/images/products/balancing-serum.jpg',
+      image: item.thumbnailUrl || '',
       quantity: item.quantity,
       availableQuantity: item.availableQuantity,
       inStock: item.inStock ?? true,

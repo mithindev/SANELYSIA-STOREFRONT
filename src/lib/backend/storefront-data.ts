@@ -24,7 +24,8 @@ const MINIMAL_STORE_INFO: StorefrontInfoDTO = {
 export async function getStorefrontInfoSafe(): Promise<StorefrontInfoDTO> {
   try {
     return await backendClient.getStoreInfo();
-  } catch {
+  } catch (err) {
+    console.error('[storefront] Failed to fetch storefront info:', err);
     return MINIMAL_STORE_INFO;
   }
 }
@@ -57,7 +58,8 @@ export async function getStorefrontCatalogSafe(params: {
       facets: res.facets,
       source: 'backend',
     };
-  } catch {
+  } catch (err) {
+    console.error('[storefront] Failed to fetch catalog:', err);
     return {
       items: [],
       source: 'unavailable',

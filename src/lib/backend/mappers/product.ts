@@ -100,7 +100,7 @@ const DEFAULT_COLOR_THEME: ProductColorTheme = {
   moodNote: 'Thoughtful clinical skincare formulated for everyday balance.',
 };
 
-const FALLBACK_IMAGE = '/images/products/balancing-serum.jpg';
+const FALLBACK_IMAGE = '';
 
 export function resolveStorefrontAssetUrl(url?: string | null): string {
   if (!url) return FALLBACK_IMAGE;

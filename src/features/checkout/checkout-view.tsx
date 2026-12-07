@@ -107,7 +107,7 @@ export function CheckoutView() {
 
   const isEmailOtp = otpVerificationChannel === 'EMAIL';
 
-  const resetOtpState = () => {
+  const resetOtpState = (clearCustomerData = false) => {
     setContactVerified(false);
     setVerificationToken(null);
     setOtpSent(false);
@@ -115,6 +115,17 @@ export function CheckoutView() {
     setOtpMessage(null);
     setOtpError(null);
     setResendCooldown(0);
+    setSavedAddresses([]);
+    setSelectedAddressId(null);
+    if (clearCustomerData) {
+      setCustomerName('');
+      setCustomerPhone('');
+      setAddressLine1('');
+      setAddressLine2('');
+      setCity('');
+      setState('Karnataka');
+      setPincode('');
+    }
   };
 
   const handleSendOtp = async () => {
@@ -181,21 +192,39 @@ export function CheckoutView() {
       setContactVerified(true);
       setVerificationToken(json.data?.verificationToken || null);
       setResendCooldown(0);
-      setOtpMessage(isEmailOtp ? 'Email address verified.' : 'Mobile number verified.');
       const addresses = Array.isArray(json.data?.addresses)
         ? (json.data.addresses as CustomerAddressDTO[])
         : [];
       const defaultAddr = addresses.find((a) => a.isDefault) || addresses[0] || null;
+      const hasCustomerProfile = Boolean(
+        json.data?.customer?.name || json.data?.customer?.phone || addresses.length > 0
+      );
       if (json.data?.customer) {
-        if (!customerName && json.data.customer.name) setCustomerName(json.data.customer.name);
-        const resolvedPhone = json.data.customer.phone || defaultAddr?.phone || '';
-        if (!customerPhone && resolvedPhone) setCustomerPhone(resolvedPhone);
-        if (!customerEmail && json.data.customer.email) setCustomerEmail(json.data.customer.email);
+        if (isEmailOtp) {
+          if (json.data.customer.name) setCustomerName(json.data.customer.name);
+          const resolvedPhone = json.data.customer.phone || defaultAddr?.phone || '';
+          if (resolvedPhone) setCustomerPhone(resolvedPhone);
+          if (json.data.customer.email) setCustomerEmail(json.data.customer.email);
+        } else {
+          if (!customerName && json.data.customer.name) setCustomerName(json.data.customer.name);
+          const resolvedPhone = json.data.customer.phone || defaultAddr?.phone || '';
+          if (!customerPhone && resolvedPhone) setCustomerPhone(resolvedPhone);
+          if (!customerEmail && json.data.customer.email) setCustomerEmail(json.data.customer.email);
+        }
       }
       if (addresses.length > 0 && defaultAddr) {
         setSavedAddresses(addresses);
         applySavedAddress(defaultAddr);
       }
+      setOtpMessage(
+        isEmailOtp
+          ? hasCustomerProfile
+            ? 'Email verified — your saved details have been loaded.'
+            : 'Email verified. Please complete your contact and delivery details below.'
+          : hasCustomerProfile
+            ? 'Mobile number verified — your saved details have been loaded.'
+            : 'Mobile number verified.'
+      );
     } catch (err) {
       setOtpError(err instanceof Error ? err.message : 'Invalid OTP.');
     } finally {
@@ -434,7 +463,7 @@ export function CheckoutView() {
       <form onSubmit={handleSubmit} className="mt-10 grid items-start gap-10 lg:grid-cols-[1.5fr_1fr]">
         {/* Left: Contact, OTP, Shipping & Payment */}
         <div className="space-y-8">
-          {/* Contact & Optional OTP Verification */}
+          {/* Contact & OTP Verification */}
           <section className="border border-[#E7DDD2] bg-[#FFFDF9] p-6 sm:p-8 rounded-xs space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7DDD2] pb-4">
               <h2 className="font-serif text-2xl text-[#3D271D]">1. Contact Information</h2>
@@ -445,57 +474,18 @@ export function CheckoutView() {
               )}
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                  Full Name *
-                </label>
-                <input
-                  required
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Aarohi Sharma"
-                  className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-                />
-              </div>
-
-              {isEmailOtp ? (
-                <div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                    Mobile Number (for delivery) *
-                  </label>
-                  <div className="relative">
-                    <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
-                    <input
-                      required
-                      type="tel"
-                      value={customerPhone}
-                      onChange={(e) => setCustomerPhone(e.target.value)}
-                      placeholder="9876543210"
-                      className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-                    />
-                  </div>
-                </div>
-              ) : (
-                <div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                    Email (for receipt)
-                  </label>
-                  <input
-                    type="email"
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="aarohi@example.com"
-                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-                  />
-                </div>
-              )}
-            </div>
-
+            {/* Step 1: Primary verification field first so returning customer data auto-fills */}
             <div className="space-y-2">
               <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D]">
                 {isEmailOtp ? 'Email Address *' : 'Mobile Number *'}
               </label>
+              {!contactVerified && (
+                <p className="text-xs text-[#685346]">
+                  {isEmailOtp
+                    ? 'Verify your email first to continue. Returning customer details and saved addresses will auto-fill.'
+                    : 'Verify your mobile number to auto-fill your saved details and delivery addresses.'}
+                </p>
+              )}
               <div className="flex flex-wrap gap-2">
                 <div className="relative flex-1 min-w-[200px]">
                   {isEmailOtp ? (
@@ -504,13 +494,24 @@ export function CheckoutView() {
                       <input
                         required
                         type="email"
+                        readOnly={contactVerified}
                         value={customerEmail}
                         onChange={(e) => {
                           setCustomerEmail(e.target.value);
-                          resetOtpState();
+                          if (otpSent || otpError || otpMessage) {
+                            resetOtpState();
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !contactVerified && !otpSent) {
+                            e.preventDefault();
+                            handleSendOtp();
+                          }
                         }}
                         placeholder="aarohi@example.com"
-                        className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                        className={`w-full border border-[#3D271D]/20 pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825] ${
+                          contactVerified ? 'bg-[#F3ECE2]/60 text-[#685346]' : 'bg-[#FAF7F2]'
+                        }`}
                       />
                     </>
                   ) : (
@@ -519,18 +520,37 @@ export function CheckoutView() {
                       <input
                         required
                         type="tel"
+                        readOnly={contactVerified}
                         value={customerPhone}
                         onChange={(e) => {
                           setCustomerPhone(e.target.value);
-                          resetOtpState();
+                          if (otpSent || otpError || otpMessage) {
+                            resetOtpState();
+                          }
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !contactVerified && !otpSent) {
+                            e.preventDefault();
+                            handleSendOtp();
+                          }
                         }}
                         placeholder="9876543210"
-                        className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                        className={`w-full border border-[#3D271D]/20 pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825] ${
+                          contactVerified ? 'bg-[#F3ECE2]/60 text-[#685346]' : 'bg-[#FAF7F2]'
+                        }`}
                       />
                     </>
                   )}
                 </div>
-                {!contactVerified && (
+                {contactVerified ? (
+                  <button
+                    type="button"
+                    onClick={() => resetOtpState(isEmailOtp)}
+                    className="px-4 py-2.5 border border-[#3D271D]/25 bg-[#FAF7F2] text-[10px] font-semibold uppercase tracking-[0.14em] text-[#3D271D] hover:bg-[#F3ECE2] rounded-xs transition-colors cursor-pointer"
+                  >
+                    Change
+                  </button>
+                ) : (
                   <button
                     type="button"
                     disabled={otpBusy || resendCooldown > 0}
@@ -552,11 +572,18 @@ export function CheckoutView() {
                 <div className="flex flex-wrap items-center gap-2 pt-2">
                   <input
                     type="text"
+                    inputMode="numeric"
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleVerifyOtp();
+                      }
+                    }}
                     placeholder="Enter 6-digit OTP"
                     maxLength={6}
-                    className="w-44 border border-[#3D271D]/20 bg-[#FAF7F2] px-3 py-2 text-xs tracking-widest rounded-xs outline-none"
+                    className="w-44 border border-[#3D271D]/20 bg-[#FAF7F2] px-3 py-2 text-xs tracking-widest rounded-xs outline-none focus:border-[#5A3825]"
                   />
                   <button
                     type="button"
@@ -572,6 +599,55 @@ export function CheckoutView() {
               {otpMessage && <p className="text-[11px] text-[#2F5239]">{otpMessage}</p>}
               {otpError && <p className="text-[11px] text-red-700">{otpError}</p>}
             </div>
+
+            {(!isEmailOtp || contactVerified) && (
+              <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t border-[#E7DDD2]/70">
+                <div>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                    Full Name *
+                  </label>
+                  <input
+                    required
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Aarohi Sharma"
+                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                  />
+                </div>
+
+                {isEmailOtp ? (
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                      Mobile Number (for delivery) *
+                    </label>
+                    <div className="relative">
+                      <Phone size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8E7B6F]" />
+                      <input
+                        required
+                        type="tel"
+                        value={customerPhone}
+                        onChange={(e) => setCustomerPhone(e.target.value)}
+                        placeholder="9876543210"
+                        className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] pl-9 pr-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                      Email (for receipt)
+                    </label>
+                    <input
+                      type="email"
+                      value={customerEmail}
+                      onChange={(e) => setCustomerEmail(e.target.value)}
+                      placeholder="aarohi@example.com"
+                      className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
 
             {savedAddresses.length > 0 && (
               <div className="pt-2 space-y-2">
@@ -605,153 +681,169 @@ export function CheckoutView() {
 
           {/* Delivery Address */}
           <section className="border border-[#E7DDD2] bg-[#FFFDF9] p-6 sm:p-8 rounded-xs space-y-4">
-            <h2 className="font-serif text-2xl text-[#3D271D] border-b border-[#E7DDD2] pb-4">
-              2. Delivery Address
-            </h2>
-
-            <div>
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                Address Line 1 *
-              </label>
-              <input
-                required
-                value={addressLine1}
-                onChange={(e) => {
-                  setAddressLine1(e.target.value);
-                  setSelectedAddressId(null);
-                }}
-                placeholder="Flat / House No., Building, Street"
-                className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-              />
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7DDD2] pb-4">
+              <h2 className="font-serif text-2xl text-[#3D271D]">2. Delivery Address</h2>
+              {isEmailOtp && !contactVerified && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#8E7B6F]">
+                  <Lock size={11} /> Verify email to unlock
+                </span>
+              )}
             </div>
 
-            <div>
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                Landmark / Apartment (Optional)
-              </label>
-              <input
-                value={addressLine2}
-                onChange={(e) => setAddressLine2(e.target.value)}
-                placeholder="Near Indiranagar Metro"
-                className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-              />
-            </div>
+            {(!isEmailOtp || contactVerified) && (
+              <>
+                <div>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                    Address Line 1 *
+                  </label>
+                  <input
+                    required
+                    value={addressLine1}
+                    onChange={(e) => {
+                      setAddressLine1(e.target.value);
+                      setSelectedAddressId(null);
+                    }}
+                    placeholder="Flat / House No., Building, Street"
+                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                  />
+                </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
-              <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                  City *
-                </label>
-                <input
-                  required
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  placeholder="Bengaluru"
-                  className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-                />
-              </div>
+                <div>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                    Landmark / Apartment (Optional)
+                  </label>
+                  <input
+                    value={addressLine2}
+                    onChange={(e) => setAddressLine2(e.target.value)}
+                    placeholder="Near Indiranagar Metro"
+                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                  />
+                </div>
 
-              <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                  State *
-                </label>
-                <input
-                  required
-                  value={state}
-                  onChange={(e) => setState(e.target.value)}
-                  placeholder="Karnataka"
-                  className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-                />
-              </div>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                      City *
+                    </label>
+                    <input
+                      required
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      placeholder="Bengaluru"
+                      className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                    />
+                  </div>
 
-              <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                  PIN Code *
-                </label>
-                <input
-                  required
-                  value={pincode}
-                  onChange={(e) => setPincode(e.target.value)}
-                  placeholder="560038"
-                  maxLength={6}
-                  pattern="\d{6}"
-                  className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-                />
-              </div>
-            </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                      State *
+                    </label>
+                    <input
+                      required
+                      value={state}
+                      onChange={(e) => setState(e.target.value)}
+                      placeholder="Karnataka"
+                      className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                    />
+                  </div>
 
-            <div>
-              <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
-                Delivery Notes (Optional)
-              </label>
-              <input
-                value={customerNotes}
-                onChange={(e) => setCustomerNotes(e.target.value)}
-                placeholder="Leave with building concierge if away"
-                className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
-              />
-            </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                      PIN Code *
+                    </label>
+                    <input
+                      required
+                      value={pincode}
+                      onChange={(e) => setPincode(e.target.value)}
+                      placeholder="560038"
+                      maxLength={6}
+                      pattern="\d{6}"
+                      className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[10px] font-semibold uppercase tracking-wider text-[#3D271D] mb-1.5">
+                    Delivery Notes (Optional)
+                  </label>
+                  <input
+                    value={customerNotes}
+                    onChange={(e) => setCustomerNotes(e.target.value)}
+                    placeholder="Leave with building concierge if away"
+                    className="w-full border border-[#3D271D]/20 bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#3D271D] rounded-xs outline-none focus:border-[#5A3825]"
+                  />
+                </div>
+              </>
+            )}
           </section>
 
           {/* Payment Method */}
           <section className="border border-[#E7DDD2] bg-[#FFFDF9] p-6 sm:p-8 rounded-xs space-y-4">
-            <h2 className="font-serif text-2xl text-[#3D271D] border-b border-[#E7DDD2] pb-4">
-              3. Payment Method
-            </h2>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {allowOnlinePayment && (
-                <label
-                  className={`flex items-start gap-3 p-4 rounded-xs border cursor-pointer transition-colors ${
-                    paymentMethod === 'ONLINE'
-                      ? 'border-[#3D271D] bg-[#F3ECE2]'
-                      : 'border-[#E7DDD2] bg-[#FAF7F2]'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    checked={paymentMethod === 'ONLINE'}
-                    onChange={() => setPaymentMethod('ONLINE')}
-                    className="mt-1 accent-[#5A3825]"
-                  />
-                  <div>
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-[#3D271D]">
-                      Pay Online (Razorpay)
-                    </span>
-                    <span className="block mt-1 text-[11px] text-[#685346]">
-                      UPI, Credit/Debit Cards, Netbanking &amp; Wallets
-                    </span>
-                  </div>
-                </label>
-              )}
-
-              {allowCod && (
-                <label
-                  className={`flex items-start gap-3 p-4 rounded-xs border cursor-pointer transition-colors ${
-                    paymentMethod === 'COD'
-                      ? 'border-[#3D271D] bg-[#F3ECE2]'
-                      : 'border-[#E7DDD2] bg-[#FAF7F2]'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    checked={paymentMethod === 'COD'}
-                    onChange={() => setPaymentMethod('COD')}
-                    className="mt-1 accent-[#5A3825]"
-                  />
-                  <div>
-                    <span className="block text-xs font-semibold uppercase tracking-wider text-[#3D271D]">
-                      Cash on Delivery (COD)
-                    </span>
-                    <span className="block mt-1 text-[11px] text-[#685346]">
-                      Pay via cash or UPI upon delivery
-                    </span>
-                  </div>
-                </label>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E7DDD2] pb-4">
+              <h2 className="font-serif text-2xl text-[#3D271D]">3. Payment Method</h2>
+              {isEmailOtp && !contactVerified && (
+                <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#8E7B6F]">
+                  <Lock size={11} /> Verify email to unlock
+                </span>
               )}
             </div>
+
+            {(!isEmailOtp || contactVerified) && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {allowOnlinePayment && (
+                  <label
+                    className={`flex items-start gap-3 p-4 rounded-xs border cursor-pointer transition-colors ${
+                      paymentMethod === 'ONLINE'
+                        ? 'border-[#3D271D] bg-[#F3ECE2]'
+                        : 'border-[#E7DDD2] bg-[#FAF7F2]'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === 'ONLINE'}
+                      onChange={() => setPaymentMethod('ONLINE')}
+                      className="mt-1 accent-[#5A3825]"
+                    />
+                    <div>
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-[#3D271D]">
+                        Pay Online (Razorpay)
+                      </span>
+                      <span className="block mt-1 text-[11px] text-[#685346]">
+                        UPI, Credit/Debit Cards, Netbanking &amp; Wallets
+                      </span>
+                    </div>
+                  </label>
+                )}
+
+                {allowCod && (
+                  <label
+                    className={`flex items-start gap-3 p-4 rounded-xs border cursor-pointer transition-colors ${
+                      paymentMethod === 'COD'
+                        ? 'border-[#3D271D] bg-[#F3ECE2]'
+                        : 'border-[#E7DDD2] bg-[#FAF7F2]'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === 'COD'}
+                      onChange={() => setPaymentMethod('COD')}
+                      className="mt-1 accent-[#5A3825]"
+                    />
+                    <div>
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-[#3D271D]">
+                        Cash on Delivery (COD)
+                      </span>
+                      <span className="block mt-1 text-[11px] text-[#685346]">
+                        Pay via cash or UPI upon delivery
+                      </span>
+                    </div>
+                  </label>
+                )}
+              </div>
+            )}
           </section>
         </div>
 
@@ -804,16 +896,18 @@ export function CheckoutView() {
             type="submit"
             variant="primary"
             size="md"
-            disabled={submitting}
+            disabled={submitting || (isEmailOtp && !contactVerified)}
             className="w-full flex items-center justify-center gap-2 py-4"
           >
             <Lock size={14} />
             <span>
               {submitting
                 ? 'Reserving stock & processing…'
-                : paymentMethod === 'COD'
-                  ? `Place COD Order (${formattedTotal})`
-                  : `Pay ${formattedTotal}`}
+                : isEmailOtp && !contactVerified
+                  ? 'Verify Email to Continue'
+                  : paymentMethod === 'COD'
+                    ? `Place COD Order (${formattedTotal})`
+                    : `Pay ${formattedTotal}`}
             </span>
             <ArrowRight size={15} />
           </Button>

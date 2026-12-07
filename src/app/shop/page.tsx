@@ -40,12 +40,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           value: c.filterType === 'ALL' ? 'all' : c.filterValue || c.slug,
           label: c.name,
         }))
-      : [
-          { value: 'all', label: 'All Products' },
-          { value: 'serums', label: 'Targeted Serums' },
-          { value: 'night-care', label: 'Night Care' },
-          { value: 'bundles', label: 'Value Sets' },
-        ];
+      : [{ value: 'all', label: 'All Products' }];
 
   return (
     <CatalogView
